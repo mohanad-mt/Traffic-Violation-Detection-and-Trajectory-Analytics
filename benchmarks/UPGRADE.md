@@ -234,6 +234,45 @@ python -m pip install -r requirements-trackers.txt -r requirements-rfdetr.txt ul
 python -m benchmarks.road_validation.wiut build/upstream-wiut-team404 build/road build/assets/rf-detr-small.pth --device cuda
 ```
 
+### Published red-light and wrong-way rules on shared video
+
+Both rule comparisons use RF-DETR-S detections and ByteTrack on an RTX 5090. The track-start score was 0.20 and the detection floor was 0.03, as in the earlier replay. The red-light test runs Wicaksono's released context builder and rules on those tracks. Lane observations come from the configured approach. The part of the lane beyond the stop line becomes the rule's intersection region. Both systems receive the annotated red interval from 0 to 3.3 s. A green-phase replay of the same tracks tests signal gating. The upstream detector, visual signal classifier, and camera projection are outside this test. [Wicaksono release](https://github.com/satriabw/traffic-analysis/tree/4e00603f026c0bf7b07de99377929f3a4d9711ab)
+
+| Red-light method | Matched | Extra alerts | Crossing estimate | Confirmation |
+| --- | ---: | ---: | ---: | ---: |
+| Wicaksono region entry | 1/1 | 8 | 2.30 s | 2.30 s |
+| Project line crossing | 1/1 | 0 | 2.27 s | 2.50 s |
+
+The crossing label is 1.80 s. Matching requires vehicle identity and a 0.5 s crossing tolerance. The scene and the upstream rule's region adapter affect the extra-alert count. The green-phase replay gave zero alerts for both.
+
+For wrong-way driving, the released Usmankhujaev entry–exit rule splits each annotated lane halfway along the legal direction. A downstream-to-upstream transition triggers the alert. One run uses the same RF-DETR-S and ByteTrack tracks as the project. A second run uses the author's complete video pipeline with YOLO11n, ByteTrack, and its default 0.30 detector confidence. Testing covers three NJIT development views and two nighttime views with six labeled events. The source timestamps are rounded and the author pipeline emits confirmation times. All three rows therefore use first-confirmation timestamps and a common time-only match. [Author release](https://github.com/Usmankhujaev/Wrong-direction-drivers-detection/tree/bfaa19c3de79a28b7521241934fc9ec53e4dd472) · [Development clips](road_validation/README.md) · [Third NJIT view](wrong_way/README.md) · [Night views](night_transfer/README.md)
+
+| Wrong-way method | Matches / extra alerts within ±1 s | Matches / extra alerts within ±3 s |
+| --- | ---: | ---: |
+| Usmankhujaev, shared tracks | 1/6, 1 | 2/6, 0 |
+| Usmankhujaev, own YOLO11n pipeline | 0/6, 0 | 0/6, 0 |
+| Project, shared tracks | 0/6, 3 | 2/6, 1 |
+
+On the fog clip, both shared-track rules flagged the same track at 3.73 s for the project and 4.40 s for entry–exit. On the third NJIT view, entry–exit flagged one track at 2.53 s and the project flagged two tracks at 3.73 s. Both methods missed the other event on that view and produced no alerts on the shadow or nighttime clips. This replay uses NJIT footage with source overlays. The Overhead Traffic Anomalies comparison still needs the published frame shards and annotations. The dataset files did not download from this environment. [Dataset files](https://huggingface.co/datasets/starwit/overhead-traffic-anomalies/tree/a850526) · [Run record](runs/published-events.json)
+
+The full [RoadTrack replay](#roadtrack-live-stop-comparison) was rerun in the same session and reproduced the published repository results shown above, including 0.477 F1 vs 0.361 under the common first-alert scorer. The shared inputs are the released detection files. The raw-video corpus requires author approval. [RoadTrack data access](https://github.com/corfyi/RoadTrack#video-data-access)
+
+#### Reproduce the red-light and wrong-way runs
+
+Prepare `red.avi`, `wrong.avi`, and `second.avi` as described in the [road clip notes](road_validation/README.md). Add `sample.avi` from the [third NJIT view](wrong_way/README.md) and `camera-1.avi` and `camera-2.avi` from the [nighttime notes](night_transfer/README.md). Keep all six in `build/published-clips`. For `second.avi`, use the shadow extract named `shadow.avi` in the road clip commands. Use the RF-DETR-S and YOLO11n checkpoints from the [four-clip comparison](#whole-system-reference-for-the-three-event-types).
+
+```sh
+git clone https://github.com/satriabw/traffic-analysis.git build/upstream-wicaksono
+git -C build/upstream-wicaksono checkout 4e00603f026c0bf7b07de99377929f3a4d9711ab
+git clone https://github.com/Usmankhujaev/Wrong-direction-drivers-detection.git build/upstream-usmankhujaev
+git -C build/upstream-usmankhujaev checkout bfaa19c3de79a28b7521241934fc9ec53e4dd472
+python -m pip install -r requirements-rfdetr.txt -r requirements-trackers.txt \
+  ultralytics==8.3.236 lap==0.5.13 onnxruntime==1.24.4
+python -m benchmarks.road_validation.published_events build/upstream-wicaksono \
+  build/upstream-usmankhujaev build/published-clips build/assets/rf-detr-small.pth \
+  build/upstream-wiut-team404/weights/yolo11n.pt > build/published-events.json
+```
+
 ## Reproduce
 
 Install the optional packages described in the [README](../README.md#detectors-and-trackers). Obtain the pinned weights and evaluation inputs.

@@ -1,0 +1,1022 @@
+{
+  "wicaksono_revision": "4e00603f026c0bf7b07de99377929f3a4d9711ab",
+  "usmankhujaev_revision": "bfaa19c3de79a28b7521241934fc9ec53e4dd472",
+  "yolo_sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+  "rfdetr_sha256": "d81979a9213a2109345158ce9232668df4c1ae52e9b8db3f2ec0a8cbad959b33",
+  "device": "cuda",
+  "dependencies": {
+    "numpy": "2.4.3",
+    "opencv-python": "4.13.0.92",
+    "rfdetr": "1.12.1",
+    "supervision": "0.32.3",
+    "torch": "2.10.0+cu130",
+    "trackers": "2.7.0",
+    "ultralytics": "8.3.236"
+  },
+  "red": {
+    "video_sha256": "a84d55ef1336ac163004ab4ba9453e015c4582c4647b79d0f3e4e661af7117b9",
+    "cases": {
+      "annotated_red": {
+        "red_intervals_s": [
+          [
+            0.0,
+            3.3
+          ]
+        ],
+        "wicaksono": {
+          "events": [
+            {
+              "type": "red_light_crossing_candidate",
+              "lane_id": "red",
+              "track_id": "vehicle-9",
+              "start_s": 0.3,
+              "confirmed_s": 0.3,
+              "end_s": 0.3
+            },
+            {
+              "type": "red_light_crossing_candidate",
+              "lane_id": "red",
+              "track_id": "vehicle-12",
+              "start_s": 0.3,
+              "confirmed_s": 0.3,
+              "end_s": 0.3
+            },
+            {
+              "type": "red_light_crossing_candidate",
+              "lane_id": "red",
+              "track_id": "vehicle-13",
+              "start_s": 0.3,
+              "confirmed_s": 0.3,
+              "end_s": 0.3
+            },
+            {
+              "type": "red_light_crossing_candidate",
+              "lane_id": "red",
+              "track_id": "vehicle-18",
+              "start_s": 0.7,
+              "confirmed_s": 0.7,
+              "end_s": 0.7
+            },
+            {
+              "type": "red_light_crossing_candidate",
+              "lane_id": "red",
+              "track_id": "vehicle-28",
+              "start_s": 1.0,
+              "confirmed_s": 1.0,
+              "end_s": 1.0
+            },
+            {
+              "type": "red_light_crossing_candidate",
+              "lane_id": "red",
+              "track_id": "vehicle-2",
+              "start_s": 1.1,
+              "confirmed_s": 1.1,
+              "end_s": 1.1
+            },
+            {
+              "type": "red_light_crossing_candidate",
+              "lane_id": "red",
+              "track_id": "vehicle-26",
+              "start_s": 1.1,
+              "confirmed_s": 1.1,
+              "end_s": 1.1
+            },
+            {
+              "type": "red_light_crossing_candidate",
+              "lane_id": "red",
+              "track_id": "vehicle-29",
+              "start_s": 1.1,
+              "confirmed_s": 1.1,
+              "end_s": 1.1
+            },
+            {
+              "type": "red_light_crossing_candidate",
+              "lane_id": "red",
+              "track_id": "vehicle-0",
+              "start_s": 2.3,
+              "confirmed_s": 2.3,
+              "end_s": 2.3
+            }
+          ],
+          "metrics": {
+            "true_positives": 1,
+            "false_positives": 8,
+            "false_negatives": 0,
+            "precision": 0.1111111111111111,
+            "recall": 1.0,
+            "f1": 0.2,
+            "mean_confirmation_delay_s": 0.4999999999999998,
+            "mean_abs_onset_error_s": 0.4999999999999998,
+            "duplicate_alerts": 0,
+            "duplicate_alert_rate": 0.0,
+            "false_alarms_per_hour": 8727.272727272728
+          }
+        },
+        "project": {
+          "events": [
+            {
+              "track_id": "vehicle-0",
+              "lane_id": "red",
+              "start_s": 2.265633977669306,
+              "confirmed_s": 2.5,
+              "type": "red_light_crossing_candidate"
+            }
+          ],
+          "metrics": {
+            "true_positives": 1,
+            "false_positives": 0,
+            "false_negatives": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_confirmation_delay_s": 0.7,
+            "mean_abs_onset_error_s": 0.46563397766930614,
+            "duplicate_alerts": 0,
+            "duplicate_alert_rate": 0.0,
+            "false_alarms_per_hour": 0.0
+          }
+        }
+      },
+      "green_control": {
+        "red_intervals_s": [],
+        "wicaksono": {
+          "events": [],
+          "metrics": {
+            "true_positives": 0,
+            "false_positives": 0,
+            "false_negatives": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "mean_confirmation_delay_s": null,
+            "mean_abs_onset_error_s": null,
+            "duplicate_alerts": 0,
+            "duplicate_alert_rate": null,
+            "false_alarms_per_hour": 0.0
+          }
+        },
+        "project": {
+          "events": [],
+          "metrics": {
+            "true_positives": 0,
+            "false_positives": 0,
+            "false_negatives": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "mean_confirmation_delay_s": null,
+            "mean_abs_onset_error_s": null,
+            "duplicate_alerts": 0,
+            "duplicate_alert_rate": null,
+            "false_alarms_per_hour": 0.0
+          }
+        }
+      }
+    }
+  },
+  "wrong_way": {
+    "fog": {
+      "video_sha256": "1f563454a0b974445a3aadc06231a55fd88dd9e4727b3403fdef39773f440a39",
+      "zones": {
+        "upstream": [
+          [
+            0.4349988301595052,
+            0.7500089009602865
+          ],
+          [
+            0.3043290456136068,
+            0.8146904627482097
+          ],
+          [
+            0.2722222222222222,
+            0.5333333333333333
+          ],
+          [
+            0.3416666666666667,
+            0.5291666666666667
+          ]
+        ],
+        "downstream": [
+          [
+            0.3043290456136068,
+            0.8146904627482097
+          ],
+          [
+            0.4349988301595052,
+            0.7500089009602865
+          ],
+          [
+            0.5388888888888889,
+            0.9958333333333333
+          ],
+          [
+            0.325,
+            0.9958333333333333
+          ]
+        ]
+      },
+      "labels": [
+        {
+          "type": "wrong_way_candidate",
+          "lane_id": "wrong",
+          "start_s": 2
+        }
+      ],
+      "by_alert_tolerance_s": {
+        "1.0": {
+          "usmankhujaev_shared_tracks": {
+            "events": [
+              {
+                "type": "wrong_way_candidate",
+                "lane_id": "wrong",
+                "track_id": "vehicle-7",
+                "start_s": 4.4,
+                "confirmed_s": 4.4,
+                "end_s": 4.4
+              }
+            ],
+            "metrics": {
+              "true_positives": 0,
+              "false_positives": 1,
+              "false_negatives": 1,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "mean_confirmation_delay_s": null,
+              "mean_abs_onset_error_s": null,
+              "duplicate_alerts": 0,
+              "duplicate_alert_rate": 0.0,
+              "false_alarms_per_hour": 450.0
+            }
+          },
+          "usmankhujaev_yolo11n": {
+            "events": [],
+            "metrics": {
+              "true_positives": 0,
+              "false_positives": 0,
+              "false_negatives": 1,
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "mean_confirmation_delay_s": null,
+              "mean_abs_onset_error_s": null,
+              "duplicate_alerts": 0,
+              "duplicate_alert_rate": null,
+              "false_alarms_per_hour": 0.0
+            }
+          },
+          "project": {
+            "events": [
+              {
+                "type": "wrong_way_candidate",
+                "lane_id": "wrong",
+                "track_id": "vehicle-7",
+                "start_s": 3.7333333333333334,
+                "confirmed_s": 3.7333333333333334,
+                "end_s": 3.7333333333333334
+              }
+            ],
+            "metrics": {
+              "true_positives": 0,
+              "false_positives": 1,
+              "false_negatives": 1,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "mean_confirmation_delay_s": null,
+              "mean_abs_onset_error_s": null,
+              "duplicate_alerts": 0,
+              "duplicate_alert_rate": 0.0,
+              "false_alarms_per_hour": 450.0
+            }
+          }
+        },
+        "3.0": {
+          "usmankhujaev_shared_tracks": {
+            "events": [
+              {
+                "type": "wrong_way_candidate",
+                "lane_id": "wrong",
+                "track_id": "vehicle-7",
+                "start_s": 4.4,
+                "confirmed_s": 4.4,
+                "end_s": 4.4
+              }
+            ],
+            "metrics": {
+              "true_positives": 1,
+              "false_positives": 0,
+              "false_negatives": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "mean_confirmation_delay_s": 2.4000000000000004,
+              "mean_abs_onset_error_s": 2.4000000000000004,
+              "duplicate_alerts": 0,
+              "duplicate_alert_rate": 0.0,
+              "false_alarms_per_hour": 0.0
+            }
+          },
+          "usmankhujaev_yolo11n": {
+            "events": [],
+            "metrics": {
+              "true_positives": 0,
+              "false_positives": 0,
+              "false_negatives": 1,
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "mean_confirmation_delay_s": null,
+              "mean_abs_onset_error_s": null,
+              "duplicate_alerts": 0,
+              "duplicate_alert_rate": null,
+              "false_alarms_per_hour": 0.0
+            }
+          },
+          "project": {
+            "events": [
+              {
+                "type": "wrong_way_candidate",
+                "lane_id": "wrong",
+                "track_id": "vehicle-7",
+                "start_s": 3.7333333333333334,
+                "confirmed_s": 3.7333333333333334,
+                "end_s": 3.7333333333333334
+              }
+            ],
+            "metrics": {
+              "true_positives": 1,
+              "false_positives": 0,
+              "false_negatives": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "mean_confirmation_delay_s": 1.7333333333333334,
+              "mean_abs_onset_error_s": 1.7333333333333334,
+              "duplicate_alerts": 0,
+              "duplicate_alert_rate": 0.0,
+              "false_alarms_per_hour": 0.0
+            }
+          }
+        }
+      }
+    },
+    "shadow": {
+      "video_sha256": "8ab378fd0f0d728a5a77fc6c39bae8d2ffcbb7540916a76aba367597b4134d01",
+      "zones": {
+        "upstream": [
+          [
+            0.4445435841878255,
+            0.6571950276692708
+          ],
+          [
+            0.2939551247490777,
+            0.8040187199910481
+          ],
+          [
+            0.16111111111111112,
+            0.4083333333333333
+          ],
+          [
+            0.28888888888888886,
+            0.4
+          ]
+        ],
+        "downstream": [
+          [
+            0.2939551247490777,
+            0.8040187199910481
+          ],
+          [
+            0.4445435841878255,
+            0.6571950276692708
+          ],
+          [
+            0.6444444444444445,
+            0.9875
+          ],
+          [
+            0.35555555555555557,
+            0.9875
+          ]
+        ]
+      },
+      "labels": [
+        {
+          "type": "wrong_way_candidate",
+          "lane_id": "shadow",
+          "start_s": 3
+        }
+      ],
+      "by_alert_tolerance_s": {
+        "1.0": {
+          "usmankhujaev_shared_tracks": {
+            "events": [],
+            "metrics": {
+              "true_positives": 0,
+              "false_positives": 0,
+              "false_negatives": 1,
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "mean_confirmation_delay_s": null,
+              "mean_abs_onset_error_s": null,
+              "duplicate_alerts": 0,
+              "duplicate_alert_rate": null,
+              "false_alarms_per_hour": 0.0
+            }
+          },
+          "usmankhujaev_yolo11n": {
+            "events": [],
+            "metrics": {
+              "true_positives": 0,
+              "false_positives": 0,
+              "false_negatives": 1,
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "mean_confirmation_delay_s": null,
+              "mean_abs_onset_error_s": null,
+              "duplicate_alerts": 0,
+              "duplicate_alert_rate": null,
+              "false_alarms_per_hour": 0.0
+            }
+          },
+          "project": {
+            "events": [],
+            "metrics": {
+              "true_positives": 0,
+              "false_positives": 0,
+              "false_negatives": 1,
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "mean_confirmation_delay_s": null,
+              "mean_abs_onset_error_s": null,
+              "duplicate_alerts": 0,
+              "duplicate_alert_rate": null,
+              "false_alarms_per_hour": 0.0
+            }
+          }
+        },
+        "3.0": {
+          "usmankhujaev_shared_tracks": {
+            "events": [],
+            "metrics": {
+              "true_positives": 0,
+              "false_positives": 0,
+              "false_negatives": 1,
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "mean_confirmation_delay_s": null,
+              "mean_abs_onset_error_s": null,
+              "duplicate_alerts": 0,
+              "duplicate_alert_rate": null,
+              "false_alarms_per_hour": 0.0
+            }
+          },
+          "usmankhujaev_yolo11n": {
+            "events": [],
+            "metrics": {
+              "true_positives": 0,
+              "false_positives": 0,
+              "false_negatives": 1,
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "mean_confirmation_delay_s": null,
+              "mean_abs_onset_error_s": null,
+              "duplicate_alerts": 0,
+              "duplicate_alert_rate": null,
+              "false_alarms_per_hour": 0.0
+            }
+          },
+          "project": {
+            "events": [],
+            "metrics": {
+              "true_positives": 0,
+              "false_positives": 0,
+              "false_negatives": 1,
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "mean_confirmation_delay_s": null,
+              "mean_abs_onset_error_s": null,
+              "duplicate_alerts": 0,
+              "duplicate_alert_rate": null,
+              "false_alarms_per_hour": 0.0
+            }
+          }
+        }
+      }
+    },
+    "njit-camera-1": {
+      "video_sha256": "c4f85a3fab0d31b091a15f1004fc507eeff8532a16ac4cc8c79242471e0d26a6",
+      "zones": {
+        "upstream": [
+          [
+            0.5215872870551215,
+            0.7913333892822265
+          ],
+          [
+            0.19179441663953994,
+            0.6181920369466146
+          ],
+          [
+            0.35,
+            0.375
+          ],
+          [
+            0.475,
+            0.4
+          ]
+        ],
+        "downstream": [
+          [
+            0.19179441663953994,
+            0.6181920369466146
+          ],
+          [
+            0.5215872870551215,
+            0.7913333892822265
+          ],
+          [
+            0.5444444444444444,
+            0.9833333333333333
+          ],
+          [
+            0.013888888888888888,
+            0.8916666666666667
+          ]
+        ]
+      },
+      "labels": [
+        {
+          "type": "wrong_way_candidate",
+          "lane_id": "left-carriageway",
+          "start_s": 2.0
+        },
+        {
+          "type": "wrong_way_candidate",
+          "lane_id": "left-carriageway",
+          "start_s": 11.0
+        }
+      ],
+      "by_alert_tolerance_s": {
+        "1.0": {
+          "usmankhujaev_shared_tracks": {
+            "events": [
+              {
+                "type": "wrong_way_candidate",
+                "lane_id": "left-carriageway",
+                "track_id": "vehicle-7",
+                "start_s": 2.533333333333333,
+                "confirmed_s": 2.533333333333333,
+                "end_s": 2.533333333333333
+              }
+            ],
+            "metrics": {
+              "true_positives": 1,
+              "false_positives": 0,
+              "false_negatives": 1,
+              "precision": 1.0,
+              "recall": 0.5,
+              "f1": 0.6666666666666666,
+              "mean_confirmation_delay_s": 0.5333333333333332,
+              "mean_abs_onset_error_s": 0.5333333333333332,
+              "duplicate_alerts": 0,
+              "duplicate_alert_rate": 0.0,
+              "false_alarms_per_hour": 0.0
+            }
+          },
+          "usmankhujaev_yolo11n": {
+            "events": [],
+            "metrics": {
+              "true_positives": 0,
+              "false_positives": 0,
+              "false_negatives": 2,
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "mean_confirmation_delay_s": null,
+              "mean_abs_onset_error_s": null,
+              "duplicate_alerts": 0,
+              "duplicate_alert_rate": null,
+              "false_alarms_per_hour": 0.0
+            }
+          },
+          "project": {
+            "events": [
+              {
+                "type": "wrong_way_candidate",
+                "lane_id": "left-carriageway",
+                "track_id": "vehicle-8",
+                "start_s": 3.7333333333333334,
+                "confirmed_s": 3.7333333333333334,
+                "end_s": 3.7333333333333334
+              },
+              {
+                "type": "wrong_way_candidate",
+                "lane_id": "left-carriageway",
+                "track_id": "vehicle-9",
+                "start_s": 3.7333333333333334,
+                "confirmed_s": 3.7333333333333334,
+                "end_s": 3.7333333333333334
+              }
+            ],
+            "metrics": {
+              "true_positives": 0,
+              "false_positives": 2,
+              "false_negatives": 2,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "mean_confirmation_delay_s": null,
+              "mean_abs_onset_error_s": null,
+              "duplicate_alerts": 0,
+              "duplicate_alert_rate": 0.0,
+              "false_alarms_per_hour": 477.8761061946903
+            }
+          }
+        },
+        "3.0": {
+          "usmankhujaev_shared_tracks": {
+            "events": [
+              {
+                "type": "wrong_way_candidate",
+                "lane_id": "left-carriageway",
+                "track_id": "vehicle-7",
+                "start_s": 2.533333333333333,
+                "confirmed_s": 2.533333333333333,
+                "end_s": 2.533333333333333
+              }
+            ],
+            "metrics": {
+              "true_positives": 1,
+              "false_positives": 0,
+              "false_negatives": 1,
+              "precision": 1.0,
+              "recall": 0.5,
+              "f1": 0.6666666666666666,
+              "mean_confirmation_delay_s": 0.5333333333333332,
+              "mean_abs_onset_error_s": 0.5333333333333332,
+              "duplicate_alerts": 0,
+              "duplicate_alert_rate": 0.0,
+              "false_alarms_per_hour": 0.0
+            }
+          },
+          "usmankhujaev_yolo11n": {
+            "events": [],
+            "metrics": {
+              "true_positives": 0,
+              "false_positives": 0,
+              "false_negatives": 2,
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "mean_confirmation_delay_s": null,
+              "mean_abs_onset_error_s": null,
+              "duplicate_alerts": 0,
+              "duplicate_alert_rate": null,
+              "false_alarms_per_hour": 0.0
+            }
+          },
+          "project": {
+            "events": [
+              {
+                "type": "wrong_way_candidate",
+                "lane_id": "left-carriageway",
+                "track_id": "vehicle-8",
+                "start_s": 3.7333333333333334,
+                "confirmed_s": 3.7333333333333334,
+                "end_s": 3.7333333333333334
+              },
+              {
+                "type": "wrong_way_candidate",
+                "lane_id": "left-carriageway",
+                "track_id": "vehicle-9",
+                "start_s": 3.7333333333333334,
+                "confirmed_s": 3.7333333333333334,
+                "end_s": 3.7333333333333334
+              }
+            ],
+            "metrics": {
+              "true_positives": 1,
+              "false_positives": 1,
+              "false_negatives": 1,
+              "precision": 0.5,
+              "recall": 0.5,
+              "f1": 0.5,
+              "mean_confirmation_delay_s": 1.7333333333333334,
+              "mean_abs_onset_error_s": 1.7333333333333334,
+              "duplicate_alerts": 1,
+              "duplicate_alert_rate": 0.5,
+              "false_alarms_per_hour": 238.93805309734515
+            }
+          }
+        }
+      }
+    },
+    "night-camera-1": {
+      "video_sha256": "ac8cc33c478287cc9c049f56ca85696b61bbd1494f2cfd8d29a907a664683e1e",
+      "zones": {
+        "upstream": [
+          [
+            0.30277777777777776,
+            0.6125
+          ],
+          [
+            0.1487457169426812,
+            0.42766154607137047
+          ],
+          [
+            0.3611111111111111,
+            0.20833333333333334
+          ],
+          [
+            0.49444444444444446,
+            0.3333333333333333
+          ]
+        ],
+        "downstream": [
+          [
+            0.1487457169426812,
+            0.42766154607137047
+          ],
+          [
+            0.30277777777777776,
+            0.6125
+          ],
+          [
+            0.1111111111111111,
+            0.8916666666666667
+          ],
+          [
+            0.022222222222222223,
+            0.5583333333333333
+          ]
+        ]
+      },
+      "labels": [
+        {
+          "type": "wrong_way_candidate",
+          "lane_id": "near-carriageway",
+          "start_s": 2
+        }
+      ],
+      "by_alert_tolerance_s": {
+        "1.0": {
+          "usmankhujaev_shared_tracks": {
+            "events": [],
+            "metrics": {
+              "true_positives": 0,
+              "false_positives": 0,
+              "false_negatives": 1,
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "mean_confirmation_delay_s": null,
+              "mean_abs_onset_error_s": null,
+              "duplicate_alerts": 0,
+              "duplicate_alert_rate": null,
+              "false_alarms_per_hour": 0.0
+            }
+          },
+          "usmankhujaev_yolo11n": {
+            "events": [],
+            "metrics": {
+              "true_positives": 0,
+              "false_positives": 0,
+              "false_negatives": 1,
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "mean_confirmation_delay_s": null,
+              "mean_abs_onset_error_s": null,
+              "duplicate_alerts": 0,
+              "duplicate_alert_rate": null,
+              "false_alarms_per_hour": 0.0
+            }
+          },
+          "project": {
+            "events": [],
+            "metrics": {
+              "true_positives": 0,
+              "false_positives": 0,
+              "false_negatives": 1,
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "mean_confirmation_delay_s": null,
+              "mean_abs_onset_error_s": null,
+              "duplicate_alerts": 0,
+              "duplicate_alert_rate": null,
+              "false_alarms_per_hour": 0.0
+            }
+          }
+        },
+        "3.0": {
+          "usmankhujaev_shared_tracks": {
+            "events": [],
+            "metrics": {
+              "true_positives": 0,
+              "false_positives": 0,
+              "false_negatives": 1,
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "mean_confirmation_delay_s": null,
+              "mean_abs_onset_error_s": null,
+              "duplicate_alerts": 0,
+              "duplicate_alert_rate": null,
+              "false_alarms_per_hour": 0.0
+            }
+          },
+          "usmankhujaev_yolo11n": {
+            "events": [],
+            "metrics": {
+              "true_positives": 0,
+              "false_positives": 0,
+              "false_negatives": 1,
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "mean_confirmation_delay_s": null,
+              "mean_abs_onset_error_s": null,
+              "duplicate_alerts": 0,
+              "duplicate_alert_rate": null,
+              "false_alarms_per_hour": 0.0
+            }
+          },
+          "project": {
+            "events": [],
+            "metrics": {
+              "true_positives": 0,
+              "false_positives": 0,
+              "false_negatives": 1,
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "mean_confirmation_delay_s": null,
+              "mean_abs_onset_error_s": null,
+              "duplicate_alerts": 0,
+              "duplicate_alert_rate": null,
+              "false_alarms_per_hour": 0.0
+            }
+          }
+        }
+      }
+    },
+    "night-camera-2": {
+      "video_sha256": "a2d920b229f2a5ae8b650a342e80dc95d85b64ca96f488a2906e03c6a585ef4f",
+      "zones": {
+        "upstream": [
+          [
+            0.3125,
+            0.5666666666666667
+          ],
+          [
+            0.24729980892605252,
+            0.34933271408081057
+          ],
+          [
+            0.37222222222222223,
+            0.23333333333333334
+          ],
+          [
+            0.5666666666666667,
+            0.31666666666666665
+          ]
+        ],
+        "downstream": [
+          [
+            0.24729980892605252,
+            0.34933271408081057
+          ],
+          [
+            0.3125,
+            0.5666666666666667
+          ],
+          [
+            0.058333333333333334,
+            0.8166666666666667
+          ],
+          [
+            0.022222222222222223,
+            0.5583333333333333
+          ]
+        ]
+      },
+      "labels": [
+        {
+          "type": "wrong_way_candidate",
+          "lane_id": "near-carriageway",
+          "start_s": 2
+        }
+      ],
+      "by_alert_tolerance_s": {
+        "1.0": {
+          "usmankhujaev_shared_tracks": {
+            "events": [],
+            "metrics": {
+              "true_positives": 0,
+              "false_positives": 0,
+              "false_negatives": 1,
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "mean_confirmation_delay_s": null,
+              "mean_abs_onset_error_s": null,
+              "duplicate_alerts": 0,
+              "duplicate_alert_rate": null,
+              "false_alarms_per_hour": 0.0
+            }
+          },
+          "usmankhujaev_yolo11n": {
+            "events": [],
+            "metrics": {
+              "true_positives": 0,
+              "false_positives": 0,
+              "false_negatives": 1,
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "mean_confirmation_delay_s": null,
+              "mean_abs_onset_error_s": null,
+              "duplicate_alerts": 0,
+              "duplicate_alert_rate": null,
+              "false_alarms_per_hour": 0.0
+            }
+          },
+          "project": {
+            "events": [],
+            "metrics": {
+              "true_positives": 0,
+              "false_positives": 0,
+              "false_negatives": 1,
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "mean_confirmation_delay_s": null,
+              "mean_abs_onset_error_s": null,
+              "duplicate_alerts": 0,
+              "duplicate_alert_rate": null,
+              "false_alarms_per_hour": 0.0
+            }
+          }
+        },
+        "3.0": {
+          "usmankhujaev_shared_tracks": {
+            "events": [],
+            "metrics": {
+              "true_positives": 0,
+              "false_positives": 0,
+              "false_negatives": 1,
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "mean_confirmation_delay_s": null,
+              "mean_abs_onset_error_s": null,
+              "duplicate_alerts": 0,
+              "duplicate_alert_rate": null,
+              "false_alarms_per_hour": 0.0
+            }
+          },
+          "usmankhujaev_yolo11n": {
+            "events": [],
+            "metrics": {
+              "true_positives": 0,
+              "false_positives": 0,
+              "false_negatives": 1,
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "mean_confirmation_delay_s": null,
+              "mean_abs_onset_error_s": null,
+              "duplicate_alerts": 0,
+              "duplicate_alert_rate": null,
+              "false_alarms_per_hour": 0.0
+            }
+          },
+          "project": {
+            "events": [],
+            "metrics": {
+              "true_positives": 0,
+              "false_positives": 0,
+              "false_negatives": 1,
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "mean_confirmation_delay_s": null,
+              "mean_abs_onset_error_s": null,
+              "duplicate_alerts": 0,
+              "duplicate_alert_rate": null,
+              "false_alarms_per_hour": 0.0
+            }
+          }
+        }
+      }
+    }
+  }
+}
