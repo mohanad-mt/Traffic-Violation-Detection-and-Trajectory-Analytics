@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
 
@@ -10,6 +11,17 @@ from .tracker import FrameDetections
 
 NMS_IOU = 0.45
 DETECTORS = ("yolox", "rtdetr", "rfdetr", "rfdetr-large")
+
+
+def clahe_preprocessor() -> Callable[[MatLike], MatLike]:
+    contrast = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
+
+    def enhance(frame: MatLike) -> MatLike:
+        lab = cv2.cvtColor(frame, cv2.COLOR_BGR2LAB)
+        lab[:, :, 0] = contrast.apply(lab[:, :, 0])
+        return cv2.cvtColor(lab, cv2.COLOR_LAB2BGR)
+
+    return enhance
 
 
 def _suppress(

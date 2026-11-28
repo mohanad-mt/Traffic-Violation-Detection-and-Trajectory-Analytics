@@ -16,10 +16,10 @@ from statistics import mean, median
 from time import perf_counter
 from unittest.mock import patch
 
-from traffic_trajectory.detector import StoppedVehicleEvent, detect_events
+from traffic_trajectory.detector import _detect_stopped
 from traffic_trajectory.evaluate import _one_to_one
 from traffic_trajectory.geometry import VehicleBox
-from traffic_trajectory.scenario import parse_scenario
+from traffic_trajectory.scenario import Scenario, Track, parse_scenario
 from traffic_trajectory.tracker import FrameDetections, make_tracker
 
 REVISION = "1a72b2613cf4e06725ba25d72ca7aaddb6338772"
@@ -89,7 +89,7 @@ def _roadtrack_alerts(tracks: dict) -> list[Alert]:
     return alerts
 
 
-def _project_alerts(detections: dict, frames: int) -> list[Alert]:
+def _project_tracks(detections: dict, frames: int) -> tuple[Track, ...]:
     tracker = make_tracker("bytetrack", FPS, SCENE.thresholds.max_gap_s, 24, CONFIDENCE)
     for frame in range(1, frames + 1):
         boxes = [
@@ -98,24 +98,27 @@ def _project_alerts(detections: dict, frames: int) -> list[Alert]:
             if x2 > x1 and y2 > y1 and 0 <= confidence <= 1
         ]
         tracker.update_frame((frame - 1) / FPS, FrameDetections.from_boxes(boxes, CONFIDENCE))
-    tracks = tracker.tracks()
-    positions = {
-        track.id: {sample.timestamp_s: sample.box for sample in track.observations}
-        for track in tracks
-    }
+    return tracker.tracks()
+
+
+def _project_alerts(scenario: Scenario) -> list[Alert]:
+    positions = {track.id: track.observations for track in scenario.tracks}
     alerts = []
-    for event in detect_events(replace(SCENE, tracks=tracks)):
-        if isinstance(event, StoppedVehicleEvent):
-            box = positions[event.track_id][event.confirmed_s]
-            if box is None:
-                raise ValueError("expected a source box for the confirmation frame")
-            alerts.append(
-                Alert(
-                    round(event.confirmed_s * FPS) + 1,
-                    (box.x, box.y, box.width, box.height),
-                    event.track_id,
-                )
+    for event in _detect_stopped(scenario, scenario.zones[0]):
+        box = next(
+            sample.box
+            for sample in positions[event.track_id]
+            if sample.timestamp_s == event.confirmed_s
+        )
+        if box is None:
+            raise ValueError("expected a source box for the confirmation frame")
+        alerts.append(
+            Alert(
+                round(event.confirmed_s * FPS) + 1,
+                (box.x, box.y, box.width, box.height),
+                event.track_id,
             )
+        )
     return alerts
 
 
@@ -193,7 +196,11 @@ def _replay(upstream, group: str, folder: Path, camera: str, filters: dict) -> d
         "roadtrack": _matches(
             upstream, labels, _roadtrack_alerts(outputs["tracks"]), tracks=outputs["tracks"]
         ),
-        "project": _matches(upstream, labels, _project_alerts(outputs["boxes"], frames)),
+        "project": _matches(
+            upstream,
+            labels,
+            _project_alerts(replace(SCENE, tracks=_project_tracks(outputs["boxes"], frames))),
+        ),
     }
 
 
@@ -242,8 +249,7 @@ def _progress(results, total: int) -> list[dict]:
     return clips
 
 
-def run(repository: Path, per_camera: int, jobs: int = 1) -> dict:
-    repository = repository.resolve()
+def _validate_checkout(repository: Path) -> None:
     result = subprocess.run(
         ["git", "-C", str(repository), "rev-parse", "HEAD"],
         check=True,
@@ -260,6 +266,11 @@ def run(repository: Path, per_camera: int, jobs: int = 1) -> dict:
     )
     if modifications.stdout:
         raise ValueError("RoadTrack checkout must have no edits to tracked files")
+
+
+def run(repository: Path, per_camera: int, jobs: int = 1) -> dict:
+    repository = repository.resolve()
+    _validate_checkout(repository)
     sys.path.insert(0, str(repository))
     started = perf_counter()
     try:

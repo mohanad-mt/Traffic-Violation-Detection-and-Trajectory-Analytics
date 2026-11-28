@@ -65,9 +65,11 @@ python -m traffic_trajectory scene.json --video clip.mp4 --model build/assets/rf
 
 The detector and tracker settings above recovered the development fog alert. Check the score thresholds on footage from the target camera before deploying them.
 
+Set `--clahe` to enhance local luminance contrast before neural detection. It recovered one of two nighttime wrong-way events in a paired camera replay. Check both recall and extra alerts on that camera before enabling it. [Exposure comparison](benchmarks/UPGRADE.md#wrong-way-detection-under-low-contrast)
+
 ### Incremental output and video overlays
 
-Add `--stream-events` to flush each confirmed event as a JSON line while decoding a local video. Track and rule state expire as the video advances. The online stop rule can suppress a nearby confirmed stop after a track expires. Offline scoring can also examine short intervening fragments. Use `--strict-video` to check a clip against its declared frame count when that metadata is trustworthy.
+Add `--stream-events` to flush each confirmed event as a JSON line while decoding a local video. Track and rule state expire as the video advances. A short stationary fragment can preserve an earlier stop across a track ID change once there is enough observed time and a single nearby predecessor. Use `--strict-video` to check a clip against its declared frame count when that metadata is trustworthy.
 
 Use `--timestamp-source pts` for variable-frame-rate clips and when small timing errors affect signal transitions. PyAV decodes presentation timestamps, and the pipeline measures time from the first decoded frame. For `--include-tracks` output, the overlay renderer reads the timestamp mode from the JSON and preserves frame spacing in the exported MP4. Use the same timestamp mode on both sides of a comparison overlay.
 
@@ -129,11 +131,12 @@ Set overrides in `thresholds`. Mark expected queue or parking regions in `stop_e
 | `max_pause_s` | 0.25 | Time a reverse episode can tolerate subthreshold steps |
 | `stopped_duration_s` | 3.0 | Minimum time within the stopped radius |
 | `stopped_radius_px` | 4 | Maximum distance from the stop anchor |
+| `stopped_radius_m` | 0 | Stop and re-alert radius in meters when positive. Requires a ground plane calibrated in meters. |
 | `max_stopped_drift_px_s` | 0 | Optional bound on net displacement divided by elapsed time at stop confirmation. Set to 0 to disable. Tune with the target camera's scale and stop examples. |
 | `stopped_realert_gap_s` | 2.0 | Longest gap for treating nearby stationary fragments as a reported stop. Set to 0 to disable. |
 | `red_line_margin_px` | 2 | Minimum perpendicular distance to arm and confirm a crossing |
 
-For a calibrated camera, run `python -m benchmarks.fit_ground_plane point-pairs.json` using a `unit` and at least four `fit` pairs with `image` and `world` coordinates. Use additional `validation` pairs to check projection error. Copy the resulting `ground_plane` object into the scene and add `--include-ground-tracks` to export projected observations and velocities. The violation rules still use image-space geometry. [Geometry walkthrough](docs/implementation-guide.md#camera-geometry-and-event-rules)
+For a calibrated camera, run `python -m benchmarks.fit_ground_plane point-pairs.json` using a `unit` and at least four `fit` pairs with `image` and `world` coordinates. Use additional `validation` pairs to check projection error. Copy the resulting `ground_plane` object into the scene and add `--include-ground-tracks` to export projected observations and velocities. For calibrated stops, set the unit to `"m"` and set a positive `stopped_radius_m` in `thresholds`. Lane and exclusion polygons, red-light crossing geometry, and the optional pixel drift limit use image coordinates. [Geometry walkthrough](docs/implementation-guide.md#camera-geometry-and-event-rules) · [Stop tuning results](benchmarks/UPGRADE.md#calibrated-stop-thresholds)
 
 ## Evaluation
 

@@ -1,15 +1,15 @@
 from collections import defaultdict
 from dataclasses import dataclass
-from math import dist
 
 from .detector import (
     Event,
     RedLightState,
     StoppedVehicleEvent,
     WrongWayState,
+    stop_positions_nearby,
     stop_window_is_ready,
 )
-from .scenario import LaneZone, Observation, Scenario, Thresholds
+from .scenario import LaneZone, Observation, Scenario
 
 
 @dataclass
@@ -18,7 +18,7 @@ class StationaryState:
     last: Observation | None = None
     confirmed: bool = False
 
-    def update(self, sample: Observation, zone: LaneZone, thresholds: Thresholds) -> bool:
+    def update(self, sample: Observation, zone: LaneZone, scenario: Scenario) -> bool:
         inside = zone.lane.polygon.contains(sample.position) and not any(
             polygon.contains(sample.position) for polygon in zone.stop_exclusions
         )
@@ -26,14 +26,11 @@ class StationaryState:
             self.anchor = self.last = None
             self.confirmed = False
             return False
-        if (
-            self.anchor is None
-            or dist(self.anchor.position, sample.position) > thresholds.stopped_radius_px
-        ):
+        if self.anchor is None or not stop_positions_nearby(self.anchor, sample, scenario):
             self.anchor = sample
             self.confirmed = False
         self.last = sample
-        if not self.confirmed and stop_window_is_ready(self.anchor, sample, thresholds):
+        if not self.confirmed and stop_window_is_ready(self.anchor, sample, scenario.thresholds):
             self.confirmed = True
             return True
         return False
@@ -77,6 +74,7 @@ class StreamingEvents:
     ) -> list[Event]:
         self._expire(timestamp_s)
         thresholds = self.scenario.thresholds
+        bridge_duration = min(0.5, thresholds.stopped_duration_s / 2)
         events: list[Event] = []
         for track_id, sample in observations:
             for zone in self.scenario.zones:
@@ -97,24 +95,32 @@ class StreamingEvents:
                     events.append(wrong)
                 if state.red_light and (crossing := state.red_light.update(sample)) is not None:
                     events.append(crossing)
-                if state.stationary.update(sample, zone, thresholds):
-                    anchor = state.stationary.anchor
-                    prior = [
-                        pending
-                        for pending in self.recent_stops[lane.id]
-                        if 0
-                        < anchor.timestamp_s - pending[1].timestamp_s
-                        <= thresholds.stopped_realert_gap_s
-                        and dist(pending[0].position, sample.position)
-                        <= thresholds.stopped_radius_px
-                        and dist(pending[1].position, anchor.position)
-                        <= thresholds.stopped_radius_px
-                    ]
-                    if len(prior) == 1:
-                        self.recent_stops[lane.id].remove(prior[0])
-                        state.stationary.anchor = prior[0][0]
-                    else:
-                        events.append(
-                            StoppedVehicleEvent(track_id, lane.id, anchor.timestamp_s, timestamp_s)
-                        )
+                stationary = state.stationary
+                ready = stationary.update(sample, zone, self.scenario)
+                anchor = stationary.anchor
+                if anchor is None or (
+                    not ready
+                    and (
+                        stationary.confirmed
+                        or sample.timestamp_s - anchor.timestamp_s < bridge_duration
+                    )
+                ):
+                    continue
+                prior = [
+                    pending
+                    for pending in self.recent_stops[lane.id]
+                    if 0
+                    < anchor.timestamp_s - pending[1].timestamp_s
+                    <= thresholds.stopped_realert_gap_s
+                    and stop_positions_nearby(pending[0], sample, self.scenario)
+                    and stop_positions_nearby(pending[1], anchor, self.scenario)
+                ]
+                if len(prior) == 1:
+                    self.recent_stops[lane.id].remove(prior[0])
+                    stationary.anchor = prior[0][0]
+                    stationary.confirmed = True
+                elif ready:
+                    events.append(
+                        StoppedVehicleEvent(track_id, lane.id, anchor.timestamp_s, timestamp_s)
+                    )
         return sorted(events, key=lambda event: (event.track_id, event.type, event.lane_id))

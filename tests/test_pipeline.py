@@ -119,6 +119,18 @@ class EvaluationTests(unittest.TestCase):
 
 @unittest.skipUnless(VIDEO_INSTALLED, "install requirements-video.txt for video tests")
 class VideoTests(unittest.TestCase):
+    def test_clahe_enhances_luminance_without_mutating_the_source(self):
+        import numpy as np
+
+        from traffic_trajectory.detection import clahe_preprocessor
+
+        frame = np.full((32, 40, 3), 20, dtype=np.uint8)
+        enhanced = clahe_preprocessor()(frame)
+        self.assertEqual(enhanced.shape, frame.shape)
+        self.assertEqual(enhanced.dtype, frame.dtype)
+        self.assertTrue((frame == 20).all())
+        self.assertGreater(float(enhanced.mean()), float(frame.mean()))
+
     @unittest.skipUnless(importlib.util.find_spec("av"), "requires PyAV")
     def test_variable_frame_timing_reaches_tracks_alerts_and_overlay(self):
         import av

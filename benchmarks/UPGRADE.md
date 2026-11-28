@@ -273,6 +273,41 @@ python -m benchmarks.road_validation.published_events build/upstream-wicaksono \
   build/upstream-wiut-team404/weights/yolo11n.pt > build/published-events.json
 ```
 
+### Calibrated stop thresholds
+
+The sweep used the 1,001 RoadTrack sequences and released YOLO11m boxes. It kept the original first-alert matcher and required at least 0.5 box IoU on the alert frame. Fit cameras were K204, K221, and K287. The check cameras were K211, K249, and K295, with 178 labeled vehicles and 9.78 hours of negative footage. Use these results with the dataset's stop onset definition and released calibration. [RoadTrack paper](https://doi.org/10.1007/s11760-026-05148-1) · [First-alert benchmark](#roadtrack-live-stop-comparison)
+
+One sweep used the author's ground-plane tracker and required sustained low speed with a fresh confidence average for each episode. It tested 2, 4, 7, and 10 km/h. The other reused our ByteTrack observations and tested anchor radii of 0.5, 1, 2, and 3 m. Both swept dwell times of 2, 3, 4, and 5 s. The highest fit F1 selected 7 km/h and 5 s for the speed rule, and 3 m and 5 s for the radius rule. The speed variant remains a benchmark comparator. The radius rule is available through `stopped_radius_m` in a calibrated scene.
+
+| Check-camera method | Matches | Extra alerts | Misses | F1 | False alerts per negative hour | Median matched delay |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Original project pixel rule | 127 | 402 | 51 | 0.359 | 3.27 | 6.4 s |
+| Published RoadTrack | 102 | 153 | 76 | 0.471 | 0.51 | 4.6 s |
+| Project calibrated radius, batch and stream | 153 | 109 | 25 | 0.695 | 0.20 | 4.2 s |
+| RoadTrack tracker with tuned speed rule | 170 | 100 | 8 | 0.759 | 0.20 | 3.6 s |
+
+The first streaming replay produced four more unmatched alerts than batch with the 3 m setting. Letting a short stationary fragment carry an existing stop forward once there is one nearby predecessor brought the streaming counts into agreement on this split. The tuning record includes the full grid. Delay is calculated only over each method's matches. [Sweep record](runs/stop-tuning.json) · [Streaming replay](runs/stop-tuning-stream.json)
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m benchmarks.road_validation.stop_tuning \
+  build/upstream-roadtrack --jobs 8 > build/stop-tuning.json
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m benchmarks.road_validation.stop_tuning \
+  build/upstream-roadtrack --jobs 8 --verify-stream 3 5 > build/stop-tuning-stream.json
+```
+
+### Wrong-way detection under low contrast
+
+On the RTX 5090, I replayed RF-DETR-S and ByteTrack with the original frames, gamma 0.55, CLAHE on Lab luminance, and detections merged from the three views. I checked track-start scores of 0.20 and 0.12 with a 0.03 detection floor. The test uses the five [wrong-way clips](#published-red-light-and-wrong-way-rules-on-shared-video) and the eight-second [night negative](nighttime/README.md). It matches estimated onset within one second and requires vehicle agreement where a reference trajectory is available.
+
+At 0.20, the original frames matched two events and produced one extra alert. CLAHE preserved those results and matched one more event on night camera 1, giving 3 of 6 with one extra alert. At 0.12, CLAHE gained no additional matches and produced more extra alerts. I repeated the sweep with RF-DETR-L. Its CLAHE runs matched 1 of 6 at 0.20 and 2 of 6 with four extra alerts at 0.12. Every setting across both models missed night camera 2. The `--clahe` flag is opt-in, and the short negative run gives little evidence about the field false-alert rate. [Run record](runs/wrong-exposure.json)
+
+```sh
+python -m benchmarks.road_validation.wrong_exposure build/assets/rf-detr-small.pth \
+  build/published-clips build/nighttime/sample.avi > build/wrong-exposure.json
+python -m benchmarks.road_validation.wrong_exposure build/assets/rf-detr-large-2026.pth \
+  build/published-clips build/nighttime/sample.avi --detector rfdetr-large > build/wrong-exposure-large.json
+```
+
 ## Reproduce
 
 Install the optional packages described in the [README](../README.md#detectors-and-trackers). Obtain the pinned weights and evaluation inputs.

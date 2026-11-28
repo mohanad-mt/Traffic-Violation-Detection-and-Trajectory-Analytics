@@ -126,6 +126,18 @@ def stop_window_is_ready(
     )
 
 
+def stop_positions_nearby(first: Observation, second: Observation, scenario: Scenario) -> bool:
+    radius = scenario.thresholds.stopped_radius_m
+    if radius == 0:
+        return dist(first.position, second.position) <= scenario.thresholds.stopped_radius_px
+    ground = scenario.ground_plane
+    if ground is None or ground.unit != "m":
+        raise ValueError('stopped_radius_m requires a ground_plane with unit "m"')
+    start = ground.project(first.position)
+    end = ground.project(second.position)
+    return start is not None and end is not None and dist(start, end) <= radius
+
+
 @dataclass(frozen=True)
 class _StopRun:
     track_id: str
@@ -135,7 +147,8 @@ class _StopRun:
     interrupted: bool
 
 
-def _stationary_runs(track: Track, zone: LaneZone, thresholds: Thresholds) -> Iterator[_StopRun]:
+def _stationary_runs(track: Track, zone: LaneZone, scenario: Scenario) -> Iterator[_StopRun]:
+    thresholds = scenario.thresholds
     anchor = None
     last = None
     confirmed_s = None
@@ -145,9 +158,7 @@ def _stationary_runs(track: Track, zone: LaneZone, thresholds: Thresholds) -> It
         )
         gap = last is not None and sample.timestamp_s - last.timestamp_s > thresholds.max_gap_s
         if anchor is not None and (
-            gap
-            or not in_lane
-            or dist(anchor.position, sample.position) > thresholds.stopped_radius_px
+            gap or not in_lane or not stop_positions_nearby(anchor, sample, scenario)
         ):
             yield _StopRun(track.id, anchor, last, confirmed_s, gap)
             anchor = None
@@ -167,7 +178,7 @@ def _stationary_runs(track: Track, zone: LaneZone, thresholds: Thresholds) -> It
 def _detect_stopped(scenario: Scenario, zone: LaneZone) -> Iterator[StoppedVehicleEvent]:
     lane, thresholds = zone.lane, scenario.thresholds
     runs = sorted(
-        (run for track in scenario.tracks for run in _stationary_runs(track, zone, thresholds)),
+        (run for track in scenario.tracks for run in _stationary_runs(track, zone, scenario)),
         key=lambda run: (run.anchor.timestamp_s, run.track_id),
     )
     reported = []
@@ -187,8 +198,8 @@ def _detect_stopped(scenario: Scenario, zone: LaneZone) -> Iterator[StoppedVehic
             (anchor, prior)
             for anchor, prior in reported
             if prior.last.timestamp_s < start_s
-            and dist(prior.last.position, run.anchor.position) <= thresholds.stopped_radius_px
-            and dist(anchor.position, run.last.position) <= thresholds.stopped_radius_px
+            and stop_positions_nearby(prior.last, run.anchor, scenario)
+            and stop_positions_nearby(anchor, run.last, scenario)
         ]
         if len(matches) == 1:
             anchor, prior = matches[0]

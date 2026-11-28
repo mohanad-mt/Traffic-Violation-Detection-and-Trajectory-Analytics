@@ -65,6 +65,10 @@ For alert confirmation, recent highway work uses temporal verification, and a 20
 
 The [RoadTrack replay](UPGRADE.md#roadtrack-live-stop-comparison) reports results under the author evaluator and a shared first-alert rule. The shared run used the released detections for both systems and the authors' homographies for RoadTrack. It leaves open how the methods compare on raw video from new cameras. On that test, count alerts during queues and measure time from labeled onset to confirmation. A Florida freeway field study found that stop-and-go traffic and glare produced false alerts in deployed video systems. [Field study](https://doi.org/10.3390/s26206451)
 
+ICLR 2026 SGLDet and CVPR 2026 Multinex evaluate low-light detection on ExDark. Their results use detector training or released detection weights. I tested exposure preprocessing with the existing RF-DETR-S checkpoint first because it isolates the effect of changing the detector input. CLAHE recovered one missed vehicle on night camera 1 at the existing 0.20 setting. The second night camera still needs better vehicle observations. [SGLDet](https://github.com/gw-shin/SGLDet) · [Multinex](https://github.com/albrateanu/Multinex) · [Exposure comparison](UPGRADE.md#wrong-way-detection-under-low-contrast)
+
+I reviewed sampled frames from 26 FETV clips flagged as possible red-light events by a released participant submission. Some cameras show signal heads. The clip archive does not provide synchronized phase by movement or crossing-time labels for this replay. A timed red-light score needs the controlling phase and an independently labeled stop-line crossing. [FETV release](https://github.com/MoyoG/FETV) · [Participant submission](https://github.com/hwkim3330/aicity2026/blob/main/track3_anomaly/submissions/fetv_submission_v13_honest.json)
+
 ## What to reuse
 
 | Approach | Evidence and implementation | Decision |

@@ -65,6 +65,9 @@ def main() -> None:
     parser.add_argument(
         "--tile-confidence", type=float, help="Additional minimum score for crop boxes"
     )
+    parser.add_argument(
+        "--clahe", action="store_true", help="Enhance local luminance contrast before detection"
+    )
     parser.add_argument("--min-blob-area-px", type=int, default=100, help="Foreground area cutoff")
     parser.add_argument(
         "--track-distance-px", type=float, default=24, help="Point tracker distance gate"
@@ -98,6 +101,8 @@ def main() -> None:
             parser.error("--continuation-confidence must be positive and at most --confidence")
     if args.detection_roi is not None and args.model is None:
         parser.error("--detection-roi requires --model")
+    if args.clahe and (args.video is None or args.model is None):
+        parser.error("--clahe requires --video and --model")
     if args.detection_tile_size is not None:
         if args.model is None:
             parser.error("--detection-tile-size requires --model")
@@ -133,14 +138,14 @@ def main() -> None:
             try:
                 import cv2
 
-                from .detection import make_detector
+                from .detection import clahe_preprocessor, make_detector
                 from .video import foreground_detector, stream_video_events, track_video
             except ImportError as error:
                 raise ValueError("video mode requires requirements-video.txt") from error
             try:
                 if args.model is not None:
                     roi = tuple(args.detection_roi) if args.detection_roi is not None else None
-                    detect = make_detector(
+                    predictor = make_detector(
                         args.detector,
                         args.model,
                         args.confidence,
@@ -151,6 +156,13 @@ def main() -> None:
                         device=args.device,
                         input_color=args.yolox_input_color,
                     )
+                    if args.clahe:
+                        enhance = clahe_preprocessor()
+
+                        def detect(frame):
+                            return predictor(enhance(frame))
+                    else:
+                        detect = predictor
                 else:
                     detect = foreground_detector(args.background, args.min_blob_area_px)
                 if args.stream_events:

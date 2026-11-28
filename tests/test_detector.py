@@ -168,6 +168,49 @@ class CommandLineTests(unittest.TestCase):
 
 
 class AdditionalEventTests(unittest.TestCase):
+    def test_metric_stop_uses_the_same_radius_for_confirmation_and_realerts(self):
+        payload = scenario_with_track([(0, 20, 20), (0.5, 24, 20), (1, 29, 20)])
+        payload["thresholds"] = {"stopped_duration_s": 1}
+        self.assertEqual(detect_events(parse_scenario(payload)), [])
+        payload["thresholds"]["stopped_radius_m"] = 3
+        with self.assertRaisesRegex(ValueError, "requires a ground_plane"):
+            parse_scenario(payload)
+
+        payload["ground_plane"] = {
+            "unit": "m",
+            "image_to_world": [[0.25, 0, 0], [0, 0.25, 0], [0, 0, 1]],
+        }
+        payload["tracks"].append(
+            make_track("reacquired", [(2, 30, 20), (2.5, 30, 20), (3, 30, 20)])
+        )
+        scene = parse_scenario(payload)
+        (event,) = detect_events(scene)
+        self.assertEqual((event.track_id, event.start_s, event.confirmed_s), ("vehicle", 0, 1))
+        live = StreamingEvents(scene)
+        self.assertEqual(
+            [
+                result
+                for track in scene.tracks
+                for sample in track.observations
+                for result in live.update(sample.timestamp_s, [(track.id, sample)])
+            ],
+            [event],
+        )
+
+    def test_stop_cannot_bridge_an_invalid_projection(self):
+        payload = scenario_with_track([(0, 20, 20), (0.5, 24, 20), (1, 20, 20)])
+        payload["thresholds"] = {"stopped_duration_s": 1, "stopped_radius_m": 3}
+        payload["ground_plane"] = {
+            "unit": "m",
+            "image_to_world": [[1, 0, 0], [0, 1, 0], [1, 0, -24]],
+        }
+        scene = parse_scenario(payload)
+        self.assertEqual(detect_events(scene), [])
+        track = scene.tracks[0]
+        live = StreamingEvents(scene)
+        for sample in track.observations:
+            self.assertEqual(live.update(sample.timestamp_s, [(track.id, sample)]), [])
+
     def test_stop_drift_gate_filters_creep_offline_and_online(self):
         positions = [20, 21.5, 23, 24.5, 24.4, 24.6, 24.5]
         payload = scenario_with_track([(0.5 * i, x, 20) for i, x in enumerate(positions)])
@@ -226,8 +269,17 @@ class AdditionalEventTests(unittest.TestCase):
             ]
         )
 
-        (event,) = detect_events(parse_scenario(payload))
+        scene = parse_scenario(payload)
+        (event,) = detect_events(scene)
         self.assertEqual((event.track_id, event.start_s, event.confirmed_s), ("vehicle", 0, 1))
+        live = StreamingEvents(scene)
+        emitted = [
+            result
+            for track in scene.tracks
+            for sample in track.observations
+            for result in live.update(sample.timestamp_s, [(track.id, sample)])
+        ]
+        self.assertEqual(emitted, [event])
         payload["thresholds"]["stopped_realert_gap_s"] = 0
         self.assertEqual(len(detect_events(parse_scenario(payload))), 2)
 

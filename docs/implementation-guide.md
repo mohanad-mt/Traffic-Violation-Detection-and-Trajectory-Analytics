@@ -30,6 +30,8 @@ The stationary rule keeps an anchor fixed during one stop episode. A timeout, a 
 
 A homography maps a point on one plane to another by multiplying the homogeneous vector `[x, y, 1]` by a 3 × 3 matrix and dividing the first two coordinates by the third. Four non-collinear point pairs are the minimum. Additional measured pairs help fitting and independent check points reveal error. Close to the horizon or away from the measured region, division by a small third coordinate can amplify box jitter. Exported velocity is the difference between projected positions over the elapsed time. Treat the unit and calibration error as part of the measurement. A simple smoother can reduce jitter, at the cost of lag near red phase changes.
 
+The calibrated stop rule measures distance between the projected bottom centers of the anchor and current observations. A three-meter radius has the same physical meaning at different image depths, so a distant slowly moving car can exceed the radius even when its box shifts only a few pixels. An invalid projection breaks the stop window. Try the same dwell time with both radius units and compare the resulting alerts on separate cameras.
+
 ## Evaluating the full pipeline
 
 Begin with the numerator and denominator. Box precision divides correct boxes by predicted boxes. Box recall divides correct boxes by labeled objects. Average precision summarizes the ranked precision-recall curve at a fixed IoU. COCO AP averages across 0.50 to 0.95 IoU and can be broken down by object size. Class-agnostic AP answers whether there was a vehicle at the right location. Class-aware AP also asks whether it had the right category.
