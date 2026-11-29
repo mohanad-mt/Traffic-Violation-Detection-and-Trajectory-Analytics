@@ -5,6 +5,7 @@ import base64
 import csv
 import json
 import subprocess
+import tarfile
 from collections import Counter
 from hashlib import md5
 from pathlib import Path
@@ -112,7 +113,7 @@ def print_previews(capture, fps: float, frames: int) -> None:
         print(f"RED_PREVIEW_{start // 8}={base64.b64encode(encoded).decode('ascii')}")
 
 
-def ota_report(scene: str, output: Path) -> dict:
+def ota_report(scene: str, output: Path, fetch_frames: bool) -> dict:
     endpoint = f"{OTA}/{scene}/testdata"
     folder = output / scene
     labels_file = folder / "anomaly-labels.csv"
@@ -134,9 +135,10 @@ def ota_report(scene: str, output: Path) -> dict:
         for row in labels
         if int(row["label"]) in (22, 23, 25)
     ]
+    selected = {event["object_id"]: set() for event in events}
     with index_file.open(newline="", encoding="utf-8-sig") as stream:
         rows = csv.DictReader(stream)
-        required = {"timestamp_utc_ms", "shard"}
+        required = {"timestamp_utc_ms", "shard", "frame_key"}
         if not required.issubset(rows.fieldnames or []):
             raise ValueError(f"{index_file}: unexpected fields {rows.fieldnames}")
         for row in rows:
@@ -148,7 +150,14 @@ def ota_report(scene: str, output: Path) -> dict:
                     <= event["end_ms"] + WINDOW_PAD_MS
                 ):
                     event["frames_in_window"] += 1
-                    event["shards"].add(row["shard"])
+                    shard = Path(row["shard"]).name
+                    event["shards"].add(shard)
+                    key = Path(row["frame_key"]).stem + ".jpg"
+                    selected[event["object_id"]].add((shard, key))
+    if fetch_frames:
+        decoded = extract_frames(endpoint, folder, selected)
+        for event in events:
+            event["verified_jpegs"] = len(decoded & selected[event["object_id"]])
     for event in events:
         event["shards"] = sorted(event["shards"])
     return {
@@ -162,16 +171,58 @@ def ota_report(scene: str, output: Path) -> dict:
     }
 
 
+def extract_frames(
+    endpoint: str,
+    output: Path,
+    selected: dict[str, set[tuple[str, str]]],
+) -> set[tuple[str, str]]:
+    wanted_by_shard: dict[str, set[str]] = {}
+    for matches in selected.values():
+        for shard, key in matches:
+            wanted_by_shard.setdefault(shard, set()).add(key)
+
+    decoded = set()
+    for shard, wanted in sorted(wanted_by_shard.items()):
+        if not shard.startswith("frames-") or not shard.endswith(".tar"):
+            raise ValueError(f"unexpected frame shard name: {shard}")
+        archive_path = output / "shards" / shard
+        fetch(f"{endpoint}/frames_shards/{shard}", archive_path)
+        frames_dir = output / "frames" / Path(shard).stem
+        frames_dir.mkdir(parents=True, exist_ok=True)
+        pending = wanted.copy()
+        with tarfile.open(archive_path, mode="r|*") as archive:
+            for member in archive:
+                key = Path(member.name).name
+                if not member.isfile() or key not in pending:
+                    continue
+                with archive.extractfile(member) as stream:
+                    data = stream.read()
+                if not data.startswith(bytes.fromhex("ffd8")) or not data.endswith(
+                    bytes.fromhex("ffd9")
+                ):
+                    raise ValueError(f"invalid JPEG: {shard}/{key}")
+                (frames_dir / key).write_bytes(data)
+                pending.remove(key)
+                decoded.add((shard, key))
+                if not pending:
+                    break
+        if pending:
+            raise ValueError(f"{shard}: missing {len(pending)} indexed frames")
+        print(f"VERIFIED_SHARD={shard} extracted={len(wanted)} bytes={archive_path.stat().st_size}")
+    return decoded
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", choices=("red", *SCENES))
     parser.add_argument("output", type=Path)
     parser.add_argument("--preview", action="store_true")
+    parser.add_argument("--fetch-frames", action="store_true")
     args = parser.parse_args()
     report = (
         red_report(args.output, args.preview)
         if args.source == "red"
-        else ota_report(args.source, args.output)
+        else ota_report(args.source, args.output, args.fetch_frames)
     )
     print(f"DATA_REPORT={json.dumps(report)}")
 
