@@ -253,7 +253,7 @@ For wrong-way driving, the released Usmankhujaev entry–exit rule splits each a
 | Usmankhujaev, own YOLO11n pipeline | 0/6, 0 | 0/6, 0 |
 | Project, shared tracks | 0/6, 3 | 2/6, 1 |
 
-On the fog clip, both shared-track rules flagged the same track at 3.73 s for the project and 4.40 s for entry–exit. On the third NJIT view, entry–exit flagged one track at 2.53 s and the project flagged two tracks at 3.73 s. Both methods missed the other event on that view and produced no alerts on the shadow or nighttime clips. This replay uses NJIT footage with source overlays. The Overhead Traffic Anomalies comparison still needs the published frame shards and annotations. The dataset files did not download from this environment. [Dataset files](https://huggingface.co/datasets/starwit/overhead-traffic-anomalies/tree/a850526) · [Run record](runs/published-events.json)
+On the fog clip, both shared-track rules flagged the same track at 3.73 s for the project and 4.40 s for entry–exit. On the third NJIT view, entry–exit flagged one track at 2.53 s and the project flagged two tracks at 3.73 s. Both methods missed the other event on that view and produced no alerts on the shadow or nighttime clips. This replay uses NJIT footage with source overlays. A later run acquired the Overhead Traffic Anomalies annotations and the exact event shards. See the [public validation data](road_validation/README.md#public-validation-data) and the coverage check below. [Dataset files](https://huggingface.co/datasets/starwit/overhead-traffic-anomalies/tree/a850526) · [Run record](runs/published-events.json)
 
 The full [RoadTrack replay](#roadtrack-live-stop-comparison) was rerun in the same session and reproduced the published repository results shown above, including 0.477 F1 vs 0.361 under the common first-alert scorer. The shared inputs are the released detection files. The raw-video corpus requires author approval. [RoadTrack data access](https://github.com/corfyi/RoadTrack#video-data-access)
 
@@ -307,6 +307,12 @@ python -m benchmarks.road_validation.wrong_exposure build/assets/rf-detr-small.p
 python -m benchmarks.road_validation.wrong_exposure build/assets/rf-detr-large-2026.pth \
   build/published-clips build/nighttime/sample.avi --detector rfdetr-large > build/wrong-exposure-large.json
 ```
+
+### Public data replay and detector coverage
+
+The download workflow verified the full Zenodo video and extracted 4,658 indexed OTA frames across three cameras. On the two annotated Zenodo extracts, RF-DETR-S and ByteTrack matched both red-light crossings within 0.5 s and produced zero extra alerts. The nighttime phase and vehicle trajectory were marked from the visible signal and the clip. Both extracts use the same junction camera.
+
+On OTA, RF-DETR-S passed 0.50 box IoU and the 0.20 track-start cutoff on 40 of 40 sampled frames across the eight wrong-way tracks. Applying CLAHE passed on 38 of 40. The reference boxes come from the dataset's released tracks. Continue with the original frames for these cameras and evaluate the lane and direction rules against continuous footage before reporting an event score. [Run record](runs/public-data.json) · [Reproduction](road_validation/README.md#public-validation-data)
 
 ## Reproduce
 

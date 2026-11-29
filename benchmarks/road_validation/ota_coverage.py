@@ -22,9 +22,7 @@ def references(scene: str, root: Path) -> list[dict]:
     fetch(f"{endpoint}/object_detections.json", source)
     labels_path = root / "anomaly-labels.csv"
     with labels_path.open(newline="", encoding="utf-8-sig") as stream:
-        labels = [
-            row for row in csv.DictReader(stream) if int(row["label"]) in (22, 23)
-        ]
+        labels = [row for row in csv.DictReader(stream) if int(row["label"]) in (22, 23)]
     targets = {
         row["object_id"]: (
             int(float(row["start_timestamp"])),
@@ -73,9 +71,7 @@ def overlap(box: VehicleBox, truth: tuple[float, float, float, float]) -> float:
     if width <= 0 or height <= 0:
         return 0.0
     intersection = width * height
-    return intersection / (
-        (bx - ax) * (by - ay) + box.width * box.height - intersection
-    )
+    return intersection / ((bx - ax) * (by - ay) + box.width * box.height - intersection)
 
 
 def measure(scene: str, data: Path) -> dict:

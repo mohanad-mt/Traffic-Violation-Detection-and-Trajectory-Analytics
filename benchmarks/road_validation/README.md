@@ -81,3 +81,20 @@ tracks = track_video(
 ```
 
 Use the shadow scene and labels to score those tracks. For the fog runs, use `wrong.avi` with the wrong-way scene and labels. Set `roi=None` for the full frame or `roi=(78, 85, 211, 240)` for the crop.
+
+## Public validation data
+
+The [public validation run](https://github.com/mohanad-mt/Traffic-Violation-Detection-and-Trajectory-Analytics/actions/runs/46256307229) verified and decoded the 178.6 s Zenodo video. The source is an edited compilation. Use uninterrupted extracts and mark the stop line, controlling signal state, and crossing time for each extract. The additional nighttime clip spans 51.6–55.4 s and uses the same reference camera as the daylight clip. Its crossing is estimated visually near 53.6 s. [Night scene](red.night.scene.json) · [Night labels](red.night.labels.json) · [Source and license](https://doi.org/10.5281/zenodo.14041920)
+
+For OTA, the three test label files contain eight wrong-way events and one breakdown event. The downloader joins the labels to the pinned camera indexes with four seconds of padding on each side. This selects nine tar files totaling 2.12 GB. The [acquisition run](https://github.com/mohanad-mt/Traffic-Violation-Detection-and-Trajectory-Analytics/actions/runs/46255812443) verified all 4,658 indexed JPEGs in those windows. [OTA release and attribution](https://huggingface.co/datasets/starwit/overhead-traffic-anomalies/tree/a850526f75efb820361b552c1409c3dd0c78a75c)
+
+```sh
+python -m benchmarks.road_validation.public_data red build/public-data
+python -m benchmarks.road_validation.public_data MononElmStreetNB build/public-data --fetch-frames
+python -m benchmarks.road_validation.public_data RangelineS116thSt build/public-data --fetch-frames
+python -m benchmarks.road_validation.public_data RangelineSMedicalDr build/public-data --fetch-frames
+```
+
+Install the [detector dependencies](../../README.md#detectors-and-trackers) and `ijson==3.6.0` to run `python -m benchmarks.road_validation.ota_coverage SCENE build/public-data`. This uses the release's reference tracks to choose five frames per wrong-way event. The [workflow](../../.github/workflows/public-data-validation.yml) records the CPU setup for rerunning both experiments, and the [run record](../runs/public-data.json) has the per-clip counts.
+
+RoadTrack's raw-video release uses a separate [author access request](https://docs.google.com/forms/d/e/1FAIpQLSfexdOzSz_kMgp7_ctYRjfPOlfvNVoATGkg9ihLK-YoEvqlZQ/viewform). The authors require a signed data-use agreement, an academic email address, and an affiliation. The released detection-file replay remains reproducible without the raw archive.

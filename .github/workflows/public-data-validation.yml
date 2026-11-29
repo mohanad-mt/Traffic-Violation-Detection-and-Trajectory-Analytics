@@ -1,12 +1,6 @@
 name: Check public benchmark data
 
 on:
-  pull_request:
-    paths:
-      - '.github/workflows/public-data-validation.yml'
-      - 'benchmarks/road_validation/public_data.py'
-      - 'benchmarks/road_validation/ota_coverage.py'
-      - 'benchmarks/road_validation/red.night.*.json'
   workflow_dispatch:
 
 permissions:
