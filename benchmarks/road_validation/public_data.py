@@ -87,15 +87,23 @@ def print_previews(capture, fps: float, frames: int) -> None:
     import cv2
     import numpy as np
 
-    indexes = np.linspace(0, frames - 1, 24, dtype=int).tolist()
-    for start in range(0, len(indexes), 8):
+    windows = (
+        (51, 52, 53, 53.5, 54, 54.5, 55, 56),
+        (104, 105, 106, 107, 107.5, 108, 108.5, 109),
+        (120, 121, 122, 123, 123.5, 124, 124.5, 125),
+    )
+    for group, times in enumerate(windows):
         parts = []
-        for index in indexes[start : start + 8]:
+        for seconds in times:
+            index = round(seconds * fps)
+            if index >= frames:
+                raise ValueError(f"preview time outside video: {seconds}")
             capture.set(cv2.CAP_PROP_POS_FRAMES, index)
             ok, frame = capture.read()
             if not ok:
                 raise ValueError(f"could not decode frame {index}")
-            thumbnail = cv2.resize(frame, (320, 180), interpolation=cv2.INTER_AREA)
+            thumbnail = cv2.resize(frame, (480, 270), interpolation=cv2.INTER_AREA)
+            cv2.line(thumbnail, (270, 151), (402, 146), (255, 180, 60), 1)
             cv2.putText(
                 thumbnail,
                 f"{index / fps:.2f}s",
@@ -110,7 +118,7 @@ def print_previews(capture, fps: float, frames: int) -> None:
         ok, encoded = cv2.imencode(".jpg", sheet, [cv2.IMWRITE_JPEG_QUALITY, 55])
         if not ok:
             raise ValueError("could not encode preview")
-        print(f"RED_PREVIEW_{start // 8}={base64.b64encode(encoded).decode('ascii')}")
+        print(f"RED_PREVIEW_{group}={base64.b64encode(encoded).decode('ascii')}")
 
 
 def ota_report(scene: str, output: Path, fetch_frames: bool) -> dict:
@@ -138,7 +146,7 @@ def ota_report(scene: str, output: Path, fetch_frames: bool) -> dict:
     selected = {event["object_id"]: set() for event in events}
     with index_file.open(newline="", encoding="utf-8-sig") as stream:
         rows = csv.DictReader(stream)
-        required = {"timestamp_utc_ms", "shard", "frame_key"}
+        required = {"timestamp_utc_ms", "shard", "filename"}
         if not required.issubset(rows.fieldnames or []):
             raise ValueError(f"{index_file}: unexpected fields {rows.fieldnames}")
         for row in rows:
@@ -152,7 +160,7 @@ def ota_report(scene: str, output: Path, fetch_frames: bool) -> dict:
                     event["frames_in_window"] += 1
                     shard = Path(row["shard"]).name
                     event["shards"].add(shard)
-                    key = Path(row["frame_key"]).stem + ".jpg"
+                    key = Path(row["filename"]).stem + ".jpg"
                     selected[event["object_id"]].add((shard, key))
     if fetch_frames:
         decoded = extract_frames(endpoint, folder, selected)
@@ -208,7 +216,8 @@ def extract_frames(
                     break
         if pending:
             raise ValueError(f"{shard}: missing {len(pending)} indexed frames")
-        print(f"VERIFIED_SHARD={shard} extracted={len(wanted)} bytes={archive_path.stat().st_size}")
+        size = archive_path.stat().st_size
+        print(f"VERIFIED_SHARD={shard} extracted={len(wanted)} bytes={size}")
     return decoded
 
 
