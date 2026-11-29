@@ -1,0 +1,70 @@
+name: Check public benchmark data
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/public-data-validation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    strategy:
+      fail-fast: false
+      matrix:
+        source: [zenodo, starwit]
+    steps:
+      - name: Fetch and verify public inputs
+        env:
+          DATA_SOURCE: ${{ matrix.source }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          work=$(mktemp -d)
+          cd "$work"
+          fetch() {
+            curl --fail --location --silent --show-error --retry 3 --retry-all-errors \
+              --connect-timeout 15 --max-time 100 --retry-max-time 240 "$@"
+          }
+
+          if [[ "$DATA_SOURCE" == zenodo ]]; then
+            fetch --output rlr_occasions.mp4 \
+              'https://zenodo.org/records/14041920/files/rlr_occasions.mp4?download=1'
+            printf '%s  %s\n' b8cdcc48799eb04df21bff98a33788e5 rlr_occasions.mp4 | md5sum --check
+            ffprobe -v error -show_entries format=duration,size \
+              -show_entries stream=width,height,avg_frame_rate -of json rlr_occasions.mp4
+            exit 0
+          fi
+
+          endpoint=https://huggingface.co/datasets/starwit/overhead-traffic-anomalies/resolve/a850526f75efb820361b552c1409c3dd0c78a75c
+          for scene in MononElmStreetNB RangelineS116thSt RangelineSMedicalDr; do
+            mkdir "$scene"
+            fetch --output "$scene/anomaly-labels.csv" "$endpoint/$scene/testdata/anomaly-labels.csv"
+          done
+          python - <<'PY'
+          import csv
+          import json
+          from collections import Counter
+          from pathlib import Path
+
+          for path in sorted(Path(".").glob("*/anomaly-labels.csv")):
+              with path.open(newline="", encoding="utf-8-sig") as stream:
+                  reader = csv.DictReader(stream)
+                  required = {"object_id", "start_timestamp", "end_timestamp", "label"}
+                  if not required.issubset(reader.fieldnames or []):
+                      raise ValueError(f"{path}: unexpected fields {reader.fieldnames}")
+                  counts = Counter(int(row["label"]) for row in reader)
+              if not counts:
+                  raise ValueError(f"{path}: empty annotations")
+              print(json.dumps({
+                  "scene": path.parent.name,
+                  "rows": sum(counts.values()),
+                  "wrong_way_22": counts[22],
+                  "wrong_way_23": counts[23],
+                  "breakdown_25": counts[25],
+              }))
+          PY
