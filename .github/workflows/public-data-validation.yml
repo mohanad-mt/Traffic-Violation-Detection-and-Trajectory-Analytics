@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/public-data-validation.yml'
       - 'benchmarks/road_validation/public_data.py'
+      - 'benchmarks/road_validation/ota_coverage.py'
       - 'benchmarks/road_validation/red.night.*.json'
   workflow_dispatch:
 
@@ -27,10 +28,9 @@ jobs:
         with:
           python-version: "3.13"
       - name: Install CPU detector and video dependencies
-        if: matrix.source == 'red'
         run: |
           python -m pip install torch==2.10.0 torchvision==0.25.0 --index-url https://download.pytorch.org/whl/cpu
-          python -m pip install -r requirements-rfdetr.txt -r requirements-trackers.txt
+          python -m pip install -r requirements-rfdetr.txt -r requirements-trackers.txt ijson==3.6.0
       - name: Verify public files and identify event footage
         env:
           DATA_SOURCE: ${{ matrix.source }}
@@ -70,6 +70,14 @@ jobs:
               > "$data/$case.predictions.json"
             python -m traffic_trajectory.evaluate "$data/$case.predictions.json" "$labels" \
               --identity-required --radius-px "$radius" --tolerance-s .5 > "$data/$case.metrics.json"
-            python -c 'import json,sys; case=sys.argv[1]; print("RED_SCORE="+json.dumps({"case":case,"overall":json.load(open(sys.argv[2]))["overall"]}))' \
+            python -c 'import json,sys; case=sys.argv[1]; print("RED_SCORE="+json.dumps({"case":case,"overall":json.load(open(sys.argv[2]))["by_type"]["red_light_crossing_candidate"]}))' \
               "$case" "$data/$case.metrics.json"
           done
+      - name: Measure detector coverage on annotated wrong-way vehicles
+        if: matrix.source != 'red'
+        env:
+          DATA_SOURCE: ${{ matrix.source }}
+          HF_HUB_OFFLINE: '1'
+          OMP_NUM_THREADS: '4'
+          OPENBLAS_NUM_THREADS: '4'
+        run: python -m benchmarks.road_validation.ota_coverage "$DATA_SOURCE" "$RUNNER_TEMP/public-data"
