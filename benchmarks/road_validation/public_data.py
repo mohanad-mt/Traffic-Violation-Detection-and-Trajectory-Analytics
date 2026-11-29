@@ -1,7 +1,6 @@
 """Fetch and inspect public footage and labels for road-event validation."""
 
 import argparse
-import base64
 import csv
 import json
 import subprocess
@@ -48,7 +47,7 @@ def fetch(url: str, destination: Path) -> None:
     part.replace(destination)
 
 
-def red_report(output: Path, preview: bool) -> dict:
+def red_report(output: Path) -> dict:
     import cv2
 
     video = output / "rlr_occasions.mp4"
@@ -66,8 +65,6 @@ def red_report(output: Path, preview: bool) -> dict:
         frames = int(capture.get(cv2.CAP_PROP_FRAME_COUNT))
         if not capture.isOpened() or not fps or not frames:
             raise ValueError(f"could not decode {video}")
-        if preview:
-            print_previews(capture, fps, frames)
         return {
             "dataset": "Tiago Silva, Dataset for Traffic Evaluation",
             "doi": "10.5281/zenodo.14041920",
@@ -81,44 +78,6 @@ def red_report(output: Path, preview: bool) -> dict:
         }
     finally:
         capture.release()
-
-
-def print_previews(capture, fps: float, frames: int) -> None:
-    import cv2
-    import numpy as np
-
-    windows = (
-        (51, 52, 53, 53.5, 54, 54.5, 55, 56),
-        (104, 105, 106, 107, 107.5, 108, 108.5, 109),
-        (120, 121, 122, 123, 123.5, 124, 124.5, 125),
-    )
-    for group, times in enumerate(windows):
-        parts = []
-        for seconds in times:
-            index = round(seconds * fps)
-            if index >= frames:
-                raise ValueError(f"preview time outside video: {seconds}")
-            capture.set(cv2.CAP_PROP_POS_FRAMES, index)
-            ok, frame = capture.read()
-            if not ok:
-                raise ValueError(f"could not decode frame {index}")
-            thumbnail = cv2.resize(frame, (480, 270), interpolation=cv2.INTER_AREA)
-            cv2.line(thumbnail, (270, 151), (402, 146), (255, 180, 60), 1)
-            cv2.putText(
-                thumbnail,
-                f"{index / fps:.2f}s",
-                (6, 19),
-                cv2.FONT_HERSHEY_SIMPLEX,
-                0.55,
-                (0, 220, 255),
-                2,
-            )
-            parts.append(thumbnail)
-        sheet = np.vstack([np.hstack(parts[:4]), np.hstack(parts[4:])])
-        ok, encoded = cv2.imencode(".jpg", sheet, [cv2.IMWRITE_JPEG_QUALITY, 55])
-        if not ok:
-            raise ValueError("could not encode preview")
-        print(f"RED_PREVIEW_{group}={base64.b64encode(encoded).decode('ascii')}")
 
 
 def ota_report(scene: str, output: Path, fetch_frames: bool) -> dict:
@@ -225,11 +184,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", choices=("red", *SCENES))
     parser.add_argument("output", type=Path)
-    parser.add_argument("--preview", action="store_true")
     parser.add_argument("--fetch-frames", action="store_true")
     args = parser.parse_args()
     report = (
-        red_report(args.output, args.preview)
+        red_report(args.output)
         if args.source == "red"
         else ota_report(args.source, args.output, args.fetch_frames)
     )
