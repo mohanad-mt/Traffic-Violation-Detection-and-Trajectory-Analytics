@@ -1,0 +1,271 @@
+{
+  "validation_run": "https://github.com/mohanad-mt/Traffic-Violation-Detection-and-Trajectory-Analytics/actions/runs/46256307229",
+  "acquisition_run": "https://github.com/mohanad-mt/Traffic-Violation-Detection-and-Trajectory-Analytics/actions/runs/46255812443",
+  "source_video": {
+    "dataset": "Tiago Silva, Dataset for Traffic Evaluation",
+    "doi": "10.5281/zenodo.14041920",
+    "bytes": 50894047,
+    "md5": "b8cdcc48799eb04df21bff98a33788e5",
+    "fps": 30,
+    "frames": 5359,
+    "duration_s": 178.63333333333333,
+    "width": 1280,
+    "height": 720
+  },
+  "ota_shard_bytes": 2118912000,
+  "ota_frame_windows": [
+    {
+      "scene": "MononElmStreetNB",
+      "revision": "a850526f75efb820361b552c1409c3dd0c78a75c",
+      "rows": 309,
+      "wrong_way_22": 1,
+      "wrong_way_23": 0,
+      "breakdown_25": 0,
+      "events": [
+        {
+          "object_id": "b147881ec0f93d439d4f8afce1b8f39d",
+          "label": 22,
+          "start_ms": 1753712320887,
+          "end_ms": 1753712340322,
+          "frames_in_window": 273,
+          "shards": [
+            "frames-000018.tar"
+          ],
+          "verified_jpegs": 273
+        }
+      ]
+    },
+    {
+      "scene": "RangelineS116thSt",
+      "revision": "a850526f75efb820361b552c1409c3dd0c78a75c",
+      "rows": 374,
+      "wrong_way_22": 0,
+      "wrong_way_23": 3,
+      "breakdown_25": 0,
+      "events": [
+        {
+          "object_id": "512c7b64b13b3c1da30afd3344ec606c",
+          "label": 23,
+          "start_ms": 1750825947041,
+          "end_ms": 1750825952450,
+          "frames_in_window": 133,
+          "shards": [
+            "frames-000127.tar"
+          ],
+          "verified_jpegs": 133
+        },
+        {
+          "object_id": "27d69b1185d7310bbe77b42facb4cfa9",
+          "label": 23,
+          "start_ms": 1750323692580,
+          "end_ms": 1750323708707,
+          "frames_in_window": 240,
+          "shards": [
+            "frames-000068.tar"
+          ],
+          "verified_jpegs": 240
+        },
+        {
+          "object_id": "b4fb98f9f93c3003add91310ebf7cc83",
+          "label": 23,
+          "start_ms": 1750302693324,
+          "end_ms": 1750302702640,
+          "frames_in_window": 172,
+          "shards": [
+            "frames-000047.tar"
+          ],
+          "verified_jpegs": 172
+        }
+      ]
+    },
+    {
+      "scene": "RangelineSMedicalDr",
+      "revision": "a850526f75efb820361b552c1409c3dd0c78a75c",
+      "rows": 344,
+      "wrong_way_22": 4,
+      "wrong_way_23": 0,
+      "breakdown_25": 1,
+      "events": [
+        {
+          "object_id": "2c709415f4d239a4a323c7464ee44590",
+          "label": 25,
+          "start_ms": 1729783866623,
+          "end_ms": 1729784232478,
+          "frames_in_window": 3209,
+          "shards": [
+            "frames-000080.tar"
+          ],
+          "verified_jpegs": 3209
+        },
+        {
+          "object_id": "b95176df8634329cafd54753b5124714",
+          "label": 22,
+          "start_ms": 1729704637996,
+          "end_ms": 1729704655827,
+          "frames_in_window": 222,
+          "shards": [
+            "frames-000004.tar"
+          ],
+          "verified_jpegs": 222
+        },
+        {
+          "object_id": "5234713e7e6637fe9efdd36c87279498",
+          "label": 22,
+          "start_ms": 1729801606077,
+          "end_ms": 1729801610384,
+          "frames_in_window": 104,
+          "shards": [
+            "frames-000095.tar"
+          ],
+          "verified_jpegs": 104
+        },
+        {
+          "object_id": "aea4b144ad863442b00e73b917b64bc7",
+          "label": 22,
+          "start_ms": 1729744588429,
+          "end_ms": 1729744593539,
+          "frames_in_window": 130,
+          "shards": [
+            "frames-000042.tar"
+          ],
+          "verified_jpegs": 130
+        },
+        {
+          "object_id": "12adeffa3f413d099c069e03d211f00d",
+          "label": 22,
+          "start_ms": 1729729015139,
+          "end_ms": 1729729024756,
+          "frames_in_window": 175,
+          "shards": [
+            "frames-000027.tar"
+          ],
+          "verified_jpegs": 175
+        }
+      ]
+    }
+  ],
+  "red_replay": [
+    {
+      "case": "daylight",
+      "overall": {
+        "true_positives": 1,
+        "false_positives": 0,
+        "false_negatives": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "mean_confirmation_delay_s": 0.7,
+        "mean_abs_onset_error_s": 0.4648403346890173,
+        "duplicate_alerts": 0,
+        "duplicate_alert_rate": 0,
+        "false_alarms_per_hour": null
+      }
+    },
+    {
+      "case": "night",
+      "overall": {
+        "true_positives": 1,
+        "false_positives": 0,
+        "false_negatives": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "mean_confirmation_delay_s": 0.10000000000000009,
+        "mean_abs_onset_error_s": 0.03351571182858826,
+        "duplicate_alerts": 0,
+        "duplicate_alert_rate": 0,
+        "false_alarms_per_hour": 0
+      }
+    }
+  ],
+  "ota_reference_coverage": [
+    {
+      "scene": "MononElmStreetNB",
+      "reference_iou": 0.5,
+      "events": [
+        {
+          "label": 22,
+          "object_id": "b147881ec0f93d439d4f8afce1b8f39d",
+          "samples": 5,
+          "raw_above_start": 5,
+          "raw_above_floor": 5,
+          "clahe_above_start": 5
+        }
+      ]
+    },
+    {
+      "scene": "RangelineSMedicalDr",
+      "reference_iou": 0.5,
+      "events": [
+        {
+          "label": 22,
+          "object_id": "b95176df8634329cafd54753b5124714",
+          "samples": 5,
+          "raw_above_start": 5,
+          "raw_above_floor": 5,
+          "clahe_above_start": 5
+        },
+        {
+          "label": 22,
+          "object_id": "5234713e7e6637fe9efdd36c87279498",
+          "samples": 5,
+          "raw_above_start": 5,
+          "raw_above_floor": 5,
+          "clahe_above_start": 5
+        },
+        {
+          "label": 22,
+          "object_id": "aea4b144ad863442b00e73b917b64bc7",
+          "samples": 5,
+          "raw_above_start": 5,
+          "raw_above_floor": 5,
+          "clahe_above_start": 3
+        },
+        {
+          "label": 22,
+          "object_id": "12adeffa3f413d099c069e03d211f00d",
+          "samples": 5,
+          "raw_above_start": 5,
+          "raw_above_floor": 5,
+          "clahe_above_start": 5
+        }
+      ]
+    },
+    {
+      "scene": "RangelineS116thSt",
+      "reference_iou": 0.5,
+      "events": [
+        {
+          "label": 23,
+          "object_id": "512c7b64b13b3c1da30afd3344ec606c",
+          "samples": 5,
+          "raw_above_start": 5,
+          "raw_above_floor": 5,
+          "clahe_above_start": 5
+        },
+        {
+          "label": 23,
+          "object_id": "27d69b1185d7310bbe77b42facb4cfa9",
+          "samples": 5,
+          "raw_above_start": 5,
+          "raw_above_floor": 5,
+          "clahe_above_start": 5
+        },
+        {
+          "label": 23,
+          "object_id": "b4fb98f9f93c3003add91310ebf7cc83",
+          "samples": 5,
+          "raw_above_start": 5,
+          "raw_above_floor": 5,
+          "clahe_above_start": 5
+        }
+      ]
+    }
+  ],
+  "ota_coverage_totals": {
+    "samples": 40,
+    "raw_above_start": 40,
+    "raw_above_floor": 40,
+    "clahe_above_start": 38
+  }
+}

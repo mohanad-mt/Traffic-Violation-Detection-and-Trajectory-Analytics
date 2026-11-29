@@ -1,0 +1,16 @@
+{
+  "duration_s": 3.8,
+  "events": [
+    {
+      "type": "red_light_crossing_candidate",
+      "lane_id": "red",
+      "start_s": 2.0,
+      "trajectory": [
+        {"timestamp_s": 1.4, "position": [228, 165]},
+        {"timestamp_s": 1.9, "position": [279, 152]},
+        {"timestamp_s": 2.4, "position": [320, 142]},
+        {"timestamp_s": 2.9, "position": [347, 133]}
+      ]
+    }
+  ]
+}

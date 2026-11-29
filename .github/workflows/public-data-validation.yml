@@ -1,0 +1,77 @@
+name: Check public benchmark data
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        source: [red, MononElmStreetNB, RangelineS116thSt, RangelineSMedicalDr]
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.13"
+      - name: Install CPU detector and video dependencies
+        run: |
+          python -m pip install torch==2.10.0 torchvision==0.25.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r requirements-rfdetr.txt -r requirements-trackers.txt ijson==3.6.0
+      - name: Verify public files and identify event footage
+        env:
+          DATA_SOURCE: ${{ matrix.source }}
+        run: python -m benchmarks.road_validation.public_data "$DATA_SOURCE" "$RUNNER_TEMP/public-data" --fetch-frames
+      - name: Score independently marked red-light crossings
+        if: matrix.source == 'red'
+        env:
+          HF_HUB_OFFLINE: '1'
+          OMP_NUM_THREADS: '4'
+          OPENBLAS_NUM_THREADS: '4'
+        shell: bash
+        run: |
+          set -euo pipefail
+          data="$RUNNER_TEMP/public-data"
+          cases=benchmarks/road_validation
+          python -m benchmarks.assets "$data" rfdetr-small
+          for case in daylight night; do
+            if [[ "$case" == daylight ]]; then
+              start=135
+              frames=99
+              scene="$cases/red.scene.json"
+              labels="$cases/red.identity-labels.json"
+              radius=12
+            else
+              start=1548
+              frames=114
+              scene="$cases/red.night.scene.json"
+              labels="$cases/red.night.labels.json"
+              radius=16
+            fi
+            python -m benchmarks.wrong_way.prepare_clip "$data/rlr_occasions.mp4" "$data/$case.avi" \
+              --start-frame "$start" --source-frames "$frames" --size 1280 720 \
+              --source-fps 30 --stride 3 --resize 480 270
+            python -m traffic_trajectory "$scene" --video "$data/$case.avi" \
+              --model "$data/rf-detr-small.pth" --detector rfdetr --device cpu \
+              --tracker bytetrack --confidence .20 --continuation-confidence .03 --include-tracks \
+              > "$data/$case.predictions.json"
+            python -m traffic_trajectory.evaluate "$data/$case.predictions.json" "$labels" \
+              --identity-required --radius-px "$radius" --tolerance-s .5 > "$data/$case.metrics.json"
+            python -c 'import json,sys; case=sys.argv[1]; print("RED_SCORE="+json.dumps({"case":case,"overall":json.load(open(sys.argv[2]))["by_type"]["red_light_crossing_candidate"]}))' \
+              "$case" "$data/$case.metrics.json"
+          done
+      - name: Measure detector coverage on annotated wrong-way vehicles
+        if: matrix.source != 'red'
+        env:
+          DATA_SOURCE: ${{ matrix.source }}
+          HF_HUB_OFFLINE: '1'
+          OMP_NUM_THREADS: '4'
+          OPENBLAS_NUM_THREADS: '4'
+        run: python -m benchmarks.road_validation.ota_coverage "$DATA_SOURCE" "$RUNNER_TEMP/public-data"
