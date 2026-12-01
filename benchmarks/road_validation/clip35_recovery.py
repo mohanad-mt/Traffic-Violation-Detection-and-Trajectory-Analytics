@@ -250,8 +250,7 @@ def run(video: Path, weights: Path, device: str) -> dict:
         "device": device,
         "full_frame_trailer": dict(full_matches),
         "modes": {
-            mode: {**counts[mode], **_summarize(tracker)}
-            for mode, tracker in trackers.items()
+            mode: {**counts[mode], **_summarize(tracker)} for mode, tracker in trackers.items()
         },
     }
 

@@ -1,0 +1,169 @@
+{
+  "replay_run": "https://github.com/mohanad-mt/Traffic-Violation-Detection-and-Trajectory-Analytics/actions/runs/46635594744",
+  "benchmark_revision": "b17894945bf343b40eec343c29c456c2dc5f084a",
+  "ultralytics_version": "8.3.230",
+  "trackers_version": "2.7.0",
+  "full_frame_input_size": 640,
+  "video_sha256": "d9054afe2cb3e53d34ae9cb2c2a6c34e6790dac0bac12cc9a15bf4a75513d90f",
+  "weights_sha256": "d5ffc1a674953a08e11a8d21e022781b1b23a19b730afc309290bd9fb5305b95",
+  "sampled_fps": 10,
+  "range_s": [
+    91,
+    126
+  ],
+  "trailer_reference": {
+    "x": 0,
+    "y": 221,
+    "width": 44,
+    "height": 57,
+    "score": 1,
+    "category": null
+  },
+  "trailer_evaluation_start_s": 105.5,
+  "detector_floor": 0.1,
+  "activation_score": 0.3,
+  "device": "cpu",
+  "full_frame_trailer": {
+    "frames": 205,
+    "matches": 200,
+    "strong_matches": 161
+  },
+  "modes": {
+    "baseline": {
+      "recovery_ms": 1.1037549993631046,
+      "recovery_calls": 0,
+      "recovery_boxes": 0,
+      "trailer_observations": 200,
+      "trailer_observations_by_track": {
+        "vehicle-2": 200
+      },
+      "trailer_alerts": 1,
+      "other_alerts": 0,
+      "alerts": [
+        {
+          "frame": 179,
+          "box": [
+            0,
+            223.66018676757812,
+            45.86233901977539,
+            60.112823486328125
+          ],
+          "track_id": "vehicle-2",
+          "confirmed_s": 108.8,
+          "matches_trailer": true
+        }
+      ]
+    },
+    "previous_box_crop": {
+      "recovery_ms": 314281.18394699984,
+      "recovery_calls": 608,
+      "recovery_boxes": 80,
+      "trailer_observations": 200,
+      "trailer_observations_by_track": {
+        "vehicle-2": 200
+      },
+      "trailer_alerts": 1,
+      "other_alerts": 0,
+      "alerts": [
+        {
+          "frame": 179,
+          "box": [
+            0,
+            223.66018676757812,
+            45.86233901977539,
+            60.112823486328125
+          ],
+          "track_id": "vehicle-2",
+          "confirmed_s": 108.8,
+          "matches_trailer": true
+        }
+      ]
+    },
+    "kalman_crop": {
+      "recovery_ms": 313598.3605119996,
+      "recovery_calls": 606,
+      "recovery_boxes": 67,
+      "trailer_observations": 200,
+      "trailer_observations_by_track": {
+        "vehicle-2": 200
+      },
+      "trailer_alerts": 1,
+      "other_alerts": 0,
+      "alerts": [
+        {
+          "frame": 179,
+          "box": [
+            0,
+            223.66018676757812,
+            45.86233901977539,
+            60.112823486328125
+          ],
+          "track_id": "vehicle-2",
+          "confirmed_s": 108.8,
+          "matches_trailer": true
+        }
+      ]
+    },
+    "optical_flow": {
+      "recovery_ms": 1840.701929999625,
+      "recovery_calls": 737,
+      "recovery_boxes": 662,
+      "trailer_observations": 200,
+      "trailer_observations_by_track": {
+        "vehicle-2": 200
+      },
+      "trailer_alerts": 1,
+      "other_alerts": 3,
+      "alerts": [
+        {
+          "frame": 179,
+          "box": [
+            0,
+            223.66018676757812,
+            45.86233901977539,
+            60.112823486328125
+          ],
+          "track_id": "vehicle-2",
+          "confirmed_s": 108.8,
+          "matches_trailer": true
+        },
+        {
+          "frame": 198,
+          "box": [
+            637.7178344726562,
+            123.70538330078125,
+            30.013916015625,
+            33.43292236328125
+          ],
+          "track_id": "vehicle-1",
+          "confirmed_s": 110.7,
+          "matches_trailer": false
+        },
+        {
+          "frame": 254,
+          "box": [
+            640.4844970703125,
+            120.13074493408203,
+            30.013916015625,
+            33.432884216308594
+          ],
+          "track_id": "vehicle-1",
+          "confirmed_s": 116.3,
+          "matches_trailer": false
+        },
+        {
+          "frame": 305,
+          "box": [
+            642.1768798828125,
+            116.57154846191406,
+            30.013916015625,
+            33.432861328125
+          ],
+          "track_id": "vehicle-1",
+          "confirmed_s": 121.4,
+          "matches_trailer": false
+        }
+      ]
+    }
+  }
+}

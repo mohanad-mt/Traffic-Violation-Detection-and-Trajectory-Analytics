@@ -33,7 +33,6 @@ jobs:
           python -m pip install -r requirements-dev.txt -r requirements-trackers.txt ultralytics==8.3.230 remotezip==0.12.6
       - name: Check recovery code and existing tests
         run: |
-          python -m ruff format --diff benchmarks/road_validation/clip35_recovery.py || true
           python -m ruff check benchmarks/road_validation/clip35_recovery.py
           python -m unittest discover -s tests -v
       - name: Fetch just the Clip 35 archive member and YOLO11m weights
@@ -64,8 +63,54 @@ jobs:
                   shutil.copyfileobj(source, out)
           PY
           curl -fLSs --retry 4 --max-time 180 https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11m.pt -o "$RUNNER_TEMP/yolo11m.pt"
-      - name: Compare the four recovery modes
+      - name: Compare full-frame settings on the parked trailer
         run: |
-          set -o pipefail
-          python -m benchmarks.road_validation.clip35_recovery "$RUNNER_TEMP/35.mp4" "$RUNNER_TEMP/yolo11m.pt" |
-            tee "$RUNNER_TEMP/clip35-recovery.json"
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          import cv2
+          import torch
+          from ultralytics import YOLO
+
+          from benchmarks.road_validation.clip35_recovery import TRAILER, VEHICLE_CLASSES, iou
+          from traffic_trajectory.geometry import VehicleBox
+
+          torch.set_num_threads(2)
+          data = Path(os.environ["RUNNER_TEMP"])
+          cap = cv2.VideoCapture(str(data / "35.mp4"))
+          fps = cap.get(cv2.CAP_PROP_FPS)
+          times = [105.5, 105.8, 106.3, 107.4, 109.2, 110.2, 112.3, 114.3, 116.0, 119.0, 123.7, 125.8]
+          frames = []
+          for time in times:
+              cap.set(cv2.CAP_PROP_POS_FRAMES, round(time * fps))
+              ok, frame = cap.read()
+              assert ok, time
+              frames.append(frame)
+          cap.release()
+          model = YOLO(str(data / "yolo11m.pt"))
+          configurations = [
+              (size, "bgr", True) for size in (320, 480, 640, 800, 960, 1280)
+          ]
+          configurations += [(size, "rgb", True) for size in (640, 800, 960)]
+          configurations += [(size, "bgr", False) for size in (640, 960)]
+          for size, order, rect in configurations:
+              scores = []
+              for frame in frames:
+                  if order == "rgb":
+                      frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+                  prediction = model.predict(
+                      frame, imgsz=size, rect=rect, conf=.01, classes=list(VEHICLE_CLASSES),
+                      device="cpu", verbose=False
+                  )[0]
+                  boxes = [
+                      VehicleBox(x1, y1, x2 - x1, y2 - y1, score)
+                      for x1, y1, x2, y2, score, _ in prediction.boxes.data.tolist()
+                  ]
+                  scores.append(round(max((box.score for box in boxes if iou(box, TRAILER) >= .5), default=0), 4))
+              print("SETTINGS_PROBE=" + json.dumps({
+                  "size": size, "input_order": order, "rect": rect, "times": times, "scores": scores,
+                  "at_0.10": sum(s >= .1 for s in scores), "at_0.30": sum(s >= .3 for s in scores)
+              }), flush=True)
+          PY
