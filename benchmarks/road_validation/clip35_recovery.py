@@ -120,6 +120,8 @@ def _recover(
 
     engine = tracker.engine
     timing = PredictTiming(frame_step=1.0, elapsed_seconds=1 / FPS, frame_rate=FPS)
+    association_overlap = engine.minimum_iou_threshold
+    recovery_overlap = max(0.20, association_overlap)
     candidates = []
     checked = 0
     tracklets = sorted(engine.tracks, key=lambda track: track.time_since_update_seconds)
@@ -131,17 +133,15 @@ def _recover(
         if time_s - last.timestamp_s > engine.maximum_time_without_update + 1e-9:
             continue
         predicted = _box_from_prediction(deepcopy(tracklet).predict(timing), frame)
-        if predicted is None or any(
-            iou(predicted, box) >= engine.minimum_iou_threshold for box in (*boxes, *candidates)
-        ):
+        if predicted is None:
+            continue
+        if any(iou(predicted, box) >= association_overlap for box in (*boxes, *candidates)):
             continue
         measured = measure(predicted, last)
         if measured is None:
             continue
         checked += 1
-        matches = [
-            box for box in measured if iou(predicted, box) >= max(0.20, engine.minimum_iou_threshold)
-        ]
+        matches = [box for box in measured if iou(predicted, box) >= recovery_overlap]
         if matches:
             best = max(matches, key=lambda box: (iou(predicted, box), box.score))
             candidates.append(replace(best, score=min(best.score, WEAK_LIMIT)))
