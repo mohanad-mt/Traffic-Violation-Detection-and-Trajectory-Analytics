@@ -1,0 +1,967 @@
+{
+  "base_commit": "6845b40d91f780ccc22cc125171f4cdfac37e776",
+  "frames": 542,
+  "labeled_events": 7,
+  "clips": 8,
+  "device": "CPU",
+  "torch_threads": 4,
+  "opencv_threads": 4,
+  "conditions": {
+    "tracker": "ByteTrack",
+    "thresholds": {
+      "fixed": {
+        "track_start": 0.2,
+        "continuation": 0.03
+      },
+      "clip35_thresholds": {
+        "track_start": 0.3,
+        "continuation": 0.1
+      }
+    },
+    "warmup_frames_per_clip": 3,
+    "stock_yolo11m": {
+      "imgsz": 640,
+      "rect": true,
+      "nms_iou": 0.7
+    },
+    "video": "Extracts generated from the project's checksum-verified public sources."
+  },
+  "comparison": {
+    "yolo11m": {
+      "mean_detector_ms": 108.343,
+      "detector_fps": 9.23,
+      "fixed": {
+        "true_positives": 2,
+        "false_positives": 1,
+        "false_negatives": 5,
+        "recall": 0.2857142857142857,
+        "precision": 0.6666666666666666,
+        "f1": 0.4,
+        "matches": [
+          "red",
+          "red-night"
+        ],
+        "per_case": {
+          "fog": {
+            "true_positives": 0,
+            "false_positives": 0,
+            "false_negatives": 1
+          },
+          "shadow": {
+            "true_positives": 0,
+            "false_positives": 0,
+            "false_negatives": 1
+          },
+          "highway-stop": {
+            "true_positives": 0,
+            "false_positives": 0,
+            "false_negatives": 1
+          },
+          "night-negative": {
+            "true_positives": 0,
+            "false_positives": 0,
+            "false_negatives": 0
+          },
+          "camera-1": {
+            "true_positives": 0,
+            "false_positives": 0,
+            "false_negatives": 1
+          },
+          "camera-2": {
+            "true_positives": 0,
+            "false_positives": 0,
+            "false_negatives": 1
+          },
+          "red": {
+            "true_positives": 1,
+            "false_positives": 0,
+            "false_negatives": 0
+          },
+          "red-night": {
+            "true_positives": 1,
+            "false_positives": 1,
+            "false_negatives": 0
+          }
+        }
+      },
+      "clip35_thresholds": {
+        "true_positives": 2,
+        "false_positives": 1,
+        "false_negatives": 5,
+        "recall": 0.2857142857142857,
+        "precision": 0.6666666666666666,
+        "f1": 0.4,
+        "matches": [
+          "red",
+          "red-night"
+        ],
+        "per_case": {
+          "fog": {
+            "true_positives": 0,
+            "false_positives": 0,
+            "false_negatives": 1
+          },
+          "shadow": {
+            "true_positives": 0,
+            "false_positives": 0,
+            "false_negatives": 1
+          },
+          "highway-stop": {
+            "true_positives": 0,
+            "false_positives": 0,
+            "false_negatives": 1
+          },
+          "night-negative": {
+            "true_positives": 0,
+            "false_positives": 0,
+            "false_negatives": 0
+          },
+          "camera-1": {
+            "true_positives": 0,
+            "false_positives": 0,
+            "false_negatives": 1
+          },
+          "camera-2": {
+            "true_positives": 0,
+            "false_positives": 0,
+            "false_negatives": 1
+          },
+          "red": {
+            "true_positives": 1,
+            "false_positives": 0,
+            "false_negatives": 0
+          },
+          "red-night": {
+            "true_positives": 1,
+            "false_positives": 1,
+            "false_negatives": 0
+          }
+        }
+      }
+    },
+    "yolox-s": {
+      "mean_detector_ms": 168.407,
+      "detector_fps": 5.94,
+      "fixed": {
+        "true_positives": 2,
+        "false_positives": 2,
+        "false_negatives": 5,
+        "recall": 0.2857142857142857,
+        "precision": 0.5,
+        "f1": 0.36363636363636365,
+        "matches": [
+          "red",
+          "red-night"
+        ],
+        "per_case": {
+          "fog": {
+            "true_positives": 0,
+            "false_positives": 0,
+            "false_negatives": 1
+          },
+          "shadow": {
+            "true_positives": 0,
+            "false_positives": 0,
+            "false_negatives": 1
+          },
+          "highway-stop": {
+            "true_positives": 0,
+            "false_positives": 2,
+            "false_negatives": 1
+          },
+          "night-negative": {
+            "true_positives": 0,
+            "false_positives": 0,
+            "false_negatives": 0
+          },
+          "camera-1": {
+            "true_positives": 0,
+            "false_positives": 0,
+            "false_negatives": 1
+          },
+          "camera-2": {
+            "true_positives": 0,
+            "false_positives": 0,
+            "false_negatives": 1
+          },
+          "red": {
+            "true_positives": 1,
+            "false_positives": 0,
+            "false_negatives": 0
+          },
+          "red-night": {
+            "true_positives": 1,
+            "false_positives": 0,
+            "false_negatives": 0
+          }
+        }
+      },
+      "clip35_thresholds": {
+        "true_positives": 2,
+        "false_positives": 1,
+        "false_negatives": 5,
+        "recall": 0.2857142857142857,
+        "precision": 0.6666666666666666,
+        "f1": 0.4,
+        "matches": [
+          "red",
+          "red-night"
+        ],
+        "per_case": {
+          "fog": {
+            "true_positives": 0,
+            "false_positives": 0,
+            "false_negatives": 1
+          },
+          "shadow": {
+            "true_positives": 0,
+            "false_positives": 0,
+            "false_negatives": 1
+          },
+          "highway-stop": {
+            "true_positives": 0,
+            "false_positives": 1,
+            "false_negatives": 1
+          },
+          "night-negative": {
+            "true_positives": 0,
+            "false_positives": 0,
+            "false_negatives": 0
+          },
+          "camera-1": {
+            "true_positives": 0,
+            "false_positives": 0,
+            "false_negatives": 1
+          },
+          "camera-2": {
+            "true_positives": 0,
+            "false_positives": 0,
+            "false_negatives": 1
+          },
+          "red": {
+            "true_positives": 1,
+            "false_positives": 0,
+            "false_negatives": 0
+          },
+          "red-night": {
+            "true_positives": 1,
+            "false_positives": 0,
+            "false_negatives": 0
+          }
+        }
+      }
+    },
+    "rfdetr-small": {
+      "mean_detector_ms": 269.47,
+      "detector_fps": 3.71,
+      "fixed": {
+        "true_positives": 2,
+        "false_positives": 4,
+        "false_negatives": 5,
+        "recall": 0.2857142857142857,
+        "precision": 0.3333333333333333,
+        "f1": 0.3076923076923077,
+        "matches": [
+          "red",
+          "red-night"
+        ],
+        "per_case": {
+          "fog": {
+            "true_positives": 0,
+            "false_positives": 0,
+            "false_negatives": 1
+          },
+          "shadow": {
+            "true_positives": 0,
+            "false_positives": 1,
+            "false_negatives": 1
+          },
+          "highway-stop": {
+            "true_positives": 0,
+            "false_positives": 1,
+            "false_negatives": 1
+          },
+          "red": {
+            "true_positives": 1,
+            "false_positives": 0,
+            "false_negatives": 0
+          },
+          "night-negative": {
+            "true_positives": 0,
+            "false_positives": 0,
+            "false_negatives": 0
+          },
+          "red-night": {
+            "true_positives": 1,
+            "false_positives": 0,
+            "false_negatives": 0
+          },
+          "camera-1": {
+            "true_positives": 0,
+            "false_positives": 1,
+            "false_negatives": 1
+          },
+          "camera-2": {
+            "true_positives": 0,
+            "false_positives": 1,
+            "false_negatives": 1
+          }
+        }
+      },
+      "clip35_thresholds": {
+        "true_positives": 2,
+        "false_positives": 2,
+        "false_negatives": 5,
+        "recall": 0.2857142857142857,
+        "precision": 0.5,
+        "f1": 0.36363636363636365,
+        "matches": [
+          "red",
+          "red-night"
+        ],
+        "per_case": {
+          "fog": {
+            "true_positives": 0,
+            "false_positives": 0,
+            "false_negatives": 1
+          },
+          "shadow": {
+            "true_positives": 0,
+            "false_positives": 0,
+            "false_negatives": 1
+          },
+          "highway-stop": {
+            "true_positives": 0,
+            "false_positives": 1,
+            "false_negatives": 1
+          },
+          "red": {
+            "true_positives": 1,
+            "false_positives": 0,
+            "false_negatives": 0
+          },
+          "night-negative": {
+            "true_positives": 0,
+            "false_positives": 0,
+            "false_negatives": 0
+          },
+          "red-night": {
+            "true_positives": 1,
+            "false_positives": 0,
+            "false_negatives": 0
+          },
+          "camera-1": {
+            "true_positives": 0,
+            "false_positives": 1,
+            "false_negatives": 1
+          },
+          "camera-2": {
+            "true_positives": 0,
+            "false_positives": 0,
+            "false_negatives": 1
+          }
+        }
+      }
+    }
+  },
+  "traced_vehicle_box_coverage": {
+    "yolo11m": {
+      "fog": {
+        "sampled": 7,
+        "above_0.03": 0,
+        "above_0.20": 0,
+        "samples": [
+          {
+            "timestamp_s": 2.8,
+            "best_score": 0
+          },
+          {
+            "timestamp_s": 3.2,
+            "best_score": 0
+          },
+          {
+            "timestamp_s": 3.6,
+            "best_score": 0
+          },
+          {
+            "timestamp_s": 4.0,
+            "best_score": 0
+          },
+          {
+            "timestamp_s": 4.4,
+            "best_score": 0
+          },
+          {
+            "timestamp_s": 4.8,
+            "best_score": 0
+          },
+          {
+            "timestamp_s": 5.2,
+            "best_score": 0
+          }
+        ]
+      },
+      "red": {
+        "sampled": 6,
+        "above_0.03": 6,
+        "above_0.20": 6,
+        "samples": [
+          {
+            "timestamp_s": 1.4,
+            "best_score": 0.8698569536209106
+          },
+          {
+            "timestamp_s": 1.8,
+            "best_score": 0.8476954102516174
+          },
+          {
+            "timestamp_s": 2.0,
+            "best_score": 0.8616089224815369
+          },
+          {
+            "timestamp_s": 2.2,
+            "best_score": 0.8208910822868347
+          },
+          {
+            "timestamp_s": 2.5,
+            "best_score": 0.8517178297042847
+          },
+          {
+            "timestamp_s": 2.8,
+            "best_score": 0.8070783615112305
+          }
+        ]
+      },
+      "red-night": {
+        "sampled": 4,
+        "above_0.03": 4,
+        "above_0.20": 4,
+        "samples": [
+          {
+            "timestamp_s": 1.4,
+            "best_score": 0.7358380556106567
+          },
+          {
+            "timestamp_s": 1.9,
+            "best_score": 0.5105342864990234
+          },
+          {
+            "timestamp_s": 2.4,
+            "best_score": 0.7865451574325562
+          },
+          {
+            "timestamp_s": 2.9,
+            "best_score": 0.7345160245895386
+          }
+        ]
+      },
+      "camera-1": {
+        "sampled": 4,
+        "above_0.03": 0,
+        "above_0.20": 0,
+        "samples": [
+          {
+            "timestamp_s": 3,
+            "best_score": 0
+          },
+          {
+            "timestamp_s": 4,
+            "best_score": 0
+          },
+          {
+            "timestamp_s": 5,
+            "best_score": 0
+          },
+          {
+            "timestamp_s": 6,
+            "best_score": 0
+          }
+        ]
+      },
+      "camera-2": {
+        "sampled": 4,
+        "above_0.03": 0,
+        "above_0.20": 0,
+        "samples": [
+          {
+            "timestamp_s": 4,
+            "best_score": 0
+          },
+          {
+            "timestamp_s": 5,
+            "best_score": 0
+          },
+          {
+            "timestamp_s": 6,
+            "best_score": 0
+          },
+          {
+            "timestamp_s": 7,
+            "best_score": 0
+          }
+        ]
+      }
+    },
+    "yolox-s": {
+      "fog": {
+        "sampled": 7,
+        "above_0.03": 0,
+        "above_0.20": 0,
+        "samples": [
+          {
+            "timestamp_s": 2.8,
+            "best_score": 0
+          },
+          {
+            "timestamp_s": 3.2,
+            "best_score": 0
+          },
+          {
+            "timestamp_s": 3.6,
+            "best_score": 0
+          },
+          {
+            "timestamp_s": 4.0,
+            "best_score": 0
+          },
+          {
+            "timestamp_s": 4.4,
+            "best_score": 0
+          },
+          {
+            "timestamp_s": 4.8,
+            "best_score": 0
+          },
+          {
+            "timestamp_s": 5.2,
+            "best_score": 0
+          }
+        ]
+      },
+      "red": {
+        "sampled": 6,
+        "above_0.03": 6,
+        "above_0.20": 6,
+        "samples": [
+          {
+            "timestamp_s": 1.4,
+            "best_score": 0.8132686614990234
+          },
+          {
+            "timestamp_s": 1.8,
+            "best_score": 0.8852823972702026
+          },
+          {
+            "timestamp_s": 2.0,
+            "best_score": 0.8408626317977905
+          },
+          {
+            "timestamp_s": 2.2,
+            "best_score": 0.8671122193336487
+          },
+          {
+            "timestamp_s": 2.5,
+            "best_score": 0.8449971079826355
+          },
+          {
+            "timestamp_s": 2.8,
+            "best_score": 0.6709030866622925
+          }
+        ]
+      },
+      "red-night": {
+        "sampled": 4,
+        "above_0.03": 4,
+        "above_0.20": 4,
+        "samples": [
+          {
+            "timestamp_s": 1.4,
+            "best_score": 0.851140022277832
+          },
+          {
+            "timestamp_s": 1.9,
+            "best_score": 0.8175478577613831
+          },
+          {
+            "timestamp_s": 2.4,
+            "best_score": 0.8500024080276489
+          },
+          {
+            "timestamp_s": 2.9,
+            "best_score": 0.7962667346000671
+          }
+        ]
+      },
+      "camera-1": {
+        "sampled": 4,
+        "above_0.03": 0,
+        "above_0.20": 0,
+        "samples": [
+          {
+            "timestamp_s": 3,
+            "best_score": 0
+          },
+          {
+            "timestamp_s": 4,
+            "best_score": 0
+          },
+          {
+            "timestamp_s": 5,
+            "best_score": 0
+          },
+          {
+            "timestamp_s": 6,
+            "best_score": 0
+          }
+        ]
+      },
+      "camera-2": {
+        "sampled": 4,
+        "above_0.03": 1,
+        "above_0.20": 1,
+        "samples": [
+          {
+            "timestamp_s": 4,
+            "best_score": 0
+          },
+          {
+            "timestamp_s": 5,
+            "best_score": 0
+          },
+          {
+            "timestamp_s": 6,
+            "best_score": 0
+          },
+          {
+            "timestamp_s": 7,
+            "best_score": 0.26291611790657043
+          }
+        ]
+      }
+    },
+    "rfdetr-small": {
+      "fog": {
+        "sampled": 7,
+        "above_0.03": 7,
+        "above_0.20": 2,
+        "samples": [
+          {
+            "timestamp_s": 2.8,
+            "best_score": 0.16008390486240387
+          },
+          {
+            "timestamp_s": 3.2,
+            "best_score": 0.16891492903232574
+          },
+          {
+            "timestamp_s": 3.6,
+            "best_score": 0.11859535425901413
+          },
+          {
+            "timestamp_s": 4.0,
+            "best_score": 0.18082059919834137
+          },
+          {
+            "timestamp_s": 4.4,
+            "best_score": 0.21228757500648499
+          },
+          {
+            "timestamp_s": 4.8,
+            "best_score": 0.3999449908733368
+          },
+          {
+            "timestamp_s": 5.2,
+            "best_score": 0.15077698230743408
+          }
+        ]
+      },
+      "red": {
+        "sampled": 6,
+        "above_0.03": 6,
+        "above_0.20": 6,
+        "samples": [
+          {
+            "timestamp_s": 1.4,
+            "best_score": 0.9300534725189209
+          },
+          {
+            "timestamp_s": 1.8,
+            "best_score": 0.9180802702903748
+          },
+          {
+            "timestamp_s": 2.0,
+            "best_score": 0.924344539642334
+          },
+          {
+            "timestamp_s": 2.2,
+            "best_score": 0.9153204560279846
+          },
+          {
+            "timestamp_s": 2.5,
+            "best_score": 0.9169614315032959
+          },
+          {
+            "timestamp_s": 2.8,
+            "best_score": 0.8802207708358765
+          }
+        ]
+      },
+      "red-night": {
+        "sampled": 4,
+        "above_0.03": 4,
+        "above_0.20": 4,
+        "samples": [
+          {
+            "timestamp_s": 1.4,
+            "best_score": 0.9267833232879639
+          },
+          {
+            "timestamp_s": 1.9,
+            "best_score": 0.920251727104187
+          },
+          {
+            "timestamp_s": 2.4,
+            "best_score": 0.9171175956726074
+          },
+          {
+            "timestamp_s": 2.9,
+            "best_score": 0.8633973598480225
+          }
+        ]
+      },
+      "camera-1": {
+        "sampled": 4,
+        "above_0.03": 4,
+        "above_0.20": 0,
+        "samples": [
+          {
+            "timestamp_s": 3,
+            "best_score": 0.14896616339683533
+          },
+          {
+            "timestamp_s": 4,
+            "best_score": 0.14323164522647858
+          },
+          {
+            "timestamp_s": 5,
+            "best_score": 0.19655214250087738
+          },
+          {
+            "timestamp_s": 6,
+            "best_score": 0.15199697017669678
+          }
+        ]
+      },
+      "camera-2": {
+        "sampled": 4,
+        "above_0.03": 3,
+        "above_0.20": 0,
+        "samples": [
+          {
+            "timestamp_s": 4,
+            "best_score": 0
+          },
+          {
+            "timestamp_s": 5,
+            "best_score": 0.04423770308494568
+          },
+          {
+            "timestamp_s": 6,
+            "best_score": 0.031911592930555344
+          },
+          {
+            "timestamp_s": 7,
+            "best_score": 0.09273681789636612
+          }
+        ]
+      }
+    }
+  },
+  "models": {
+    "yolo11m": {
+      "weights_sha256": "d5ffc1a674953a08e11a8d21e022781b1b23a19b730afc309290bd9fb5305b95",
+      "runtime": {
+        "torch": "2.6.0+cpu",
+        "opencv-python": "4.13.0.92",
+        "trackers": "2.7.0",
+        "ultralytics": "8.3.236"
+      },
+      "cases": {
+        "fog": {
+          "frames": 60,
+          "fps": 7.5,
+          "mean_detector_ms": 114.99550885000171,
+          "video_sha256": "8b7d916d84512ae76654c091da40adb095b684090cf90e7a9338927f0c00588b"
+        },
+        "shadow": {
+          "frames": 53,
+          "fps": 7.5,
+          "mean_detector_ms": 104.73039456603665,
+          "video_sha256": "f588f24c52d0ce0138fffc40b0ff8d60256e2ace486f17b10c09a0ada3967a76"
+        },
+        "highway-stop": {
+          "frames": 158,
+          "fps": 7.5,
+          "mean_detector_ms": 114.38665972151958,
+          "video_sha256": "d4d91d82100805c003753255e5f14de3907d70fbf20be26cb57050069a8d2be0"
+        },
+        "night-negative": {
+          "frames": 80,
+          "fps": 10.0,
+          "mean_detector_ms": 94.76711830000468,
+          "video_sha256": "14b65ce43972ab391c91834304bdbb371146d992fa2e2d6f3492cab927f3d529"
+        },
+        "camera-1": {
+          "frames": 60,
+          "fps": 7.5,
+          "mean_detector_ms": 119.25608905000142,
+          "video_sha256": "45a4007611a34aaf44b1fa72e3a9e2d6cce2365ff2bce6fbc2f6624250593500"
+        },
+        "camera-2": {
+          "frames": 60,
+          "fps": 7.5,
+          "mean_detector_ms": 109.40574078333327,
+          "video_sha256": "dc170c94d306bbd18664a807394b0f9730dad85094f26e8c501634465926b3e9"
+        },
+        "red": {
+          "frames": 33,
+          "fps": 10.0,
+          "mean_detector_ms": 97.50278221212504,
+          "video_sha256": "ef531250567c7178648d8669b5d2b19ac2f37e1b94835d78410afe60e8f423b1"
+        },
+        "red-night": {
+          "frames": 38,
+          "fps": 10.0,
+          "mean_detector_ms": 96.8399699210576,
+          "video_sha256": "f7ff038979b13de853d93efbe2f57f74fa48a2aa17b9a61d0a111e19496ed118"
+        }
+      }
+    },
+    "yolox-s": {
+      "weights_sha256": "c5c2d13e59ae883e6af3b45daea64af4833a4951c92d116ec270d9ddbe998063",
+      "runtime": {
+        "torch": "2.6.0+cpu",
+        "opencv-python": "4.13.0.92",
+        "trackers": "2.7.0",
+        "ultralytics": "8.3.236"
+      },
+      "cases": {
+        "fog": {
+          "frames": 60,
+          "fps": 7.5,
+          "mean_detector_ms": 163.13582263333424,
+          "video_sha256": "8b7d916d84512ae76654c091da40adb095b684090cf90e7a9338927f0c00588b"
+        },
+        "shadow": {
+          "frames": 53,
+          "fps": 7.5,
+          "mean_detector_ms": 174.17310864150423,
+          "video_sha256": "f588f24c52d0ce0138fffc40b0ff8d60256e2ace486f17b10c09a0ada3967a76"
+        },
+        "highway-stop": {
+          "frames": 158,
+          "fps": 7.5,
+          "mean_detector_ms": 169.19635731012528,
+          "video_sha256": "d4d91d82100805c003753255e5f14de3907d70fbf20be26cb57050069a8d2be0"
+        },
+        "night-negative": {
+          "frames": 80,
+          "fps": 10.0,
+          "mean_detector_ms": 172.49035616249913,
+          "video_sha256": "14b65ce43972ab391c91834304bdbb371146d992fa2e2d6f3492cab927f3d529"
+        },
+        "camera-1": {
+          "frames": 60,
+          "fps": 7.5,
+          "mean_detector_ms": 168.6282172000015,
+          "video_sha256": "45a4007611a34aaf44b1fa72e3a9e2d6cce2365ff2bce6fbc2f6624250593500"
+        },
+        "camera-2": {
+          "frames": 60,
+          "fps": 7.5,
+          "mean_detector_ms": 166.32317018333538,
+          "video_sha256": "dc170c94d306bbd18664a807394b0f9730dad85094f26e8c501634465926b3e9"
+        },
+        "red": {
+          "frames": 33,
+          "fps": 10.0,
+          "mean_detector_ms": 165.62802609091293,
+          "video_sha256": "ef531250567c7178648d8669b5d2b19ac2f37e1b94835d78410afe60e8f423b1"
+        },
+        "red-night": {
+          "frames": 38,
+          "fps": 10.0,
+          "mean_detector_ms": 162.16718389472962,
+          "video_sha256": "f7ff038979b13de853d93efbe2f57f74fa48a2aa17b9a61d0a111e19496ed118"
+        }
+      }
+    },
+    "rfdetr-small": {
+      "weights_sha256": "d81979a9213a2109345158ce9232668df4c1ae52e9b8db3f2ec0a8cbad959b33",
+      "runtime": {
+        "torch": "2.6.0+cpu",
+        "opencv-python": "4.13.0.92",
+        "trackers": "2.7.0",
+        "ultralytics": "8.3.236",
+        "rfdetr": "1.12.1",
+        "transformers": "5.17.0"
+      },
+      "cases": {
+        "fog": {
+          "frames": 60,
+          "fps": 7.5,
+          "mean_detector_ms": 266.1057835166711,
+          "video_sha256": "8b7d916d84512ae76654c091da40adb095b684090cf90e7a9338927f0c00588b"
+        },
+        "shadow": {
+          "frames": 53,
+          "fps": 7.5,
+          "mean_detector_ms": 282.188645773581,
+          "video_sha256": "f588f24c52d0ce0138fffc40b0ff8d60256e2ace486f17b10c09a0ada3967a76"
+        },
+        "highway-stop": {
+          "frames": 158,
+          "fps": 7.5,
+          "mean_detector_ms": 271.7774629113916,
+          "video_sha256": "d4d91d82100805c003753255e5f14de3907d70fbf20be26cb57050069a8d2be0"
+        },
+        "red": {
+          "frames": 33,
+          "fps": 10.0,
+          "mean_detector_ms": 263.7165656060633,
+          "video_sha256": "ef531250567c7178648d8669b5d2b19ac2f37e1b94835d78410afe60e8f423b1"
+        },
+        "night-negative": {
+          "frames": 80,
+          "fps": 10.0,
+          "mean_detector_ms": 262.83223987501145,
+          "video_sha256": "14b65ce43972ab391c91834304bdbb371146d992fa2e2d6f3492cab927f3d529"
+        },
+        "red-night": {
+          "frames": 38,
+          "fps": 10.0,
+          "mean_detector_ms": 282.6156763684187,
+          "video_sha256": "f7ff038979b13de853d93efbe2f57f74fa48a2aa17b9a61d0a111e19496ed118"
+        },
+        "camera-1": {
+          "frames": 60,
+          "fps": 7.5,
+          "mean_detector_ms": 265.05922463333604,
+          "video_sha256": "45a4007611a34aaf44b1fa72e3a9e2d6cce2365ff2bce6fbc2f6624250593500"
+        },
+        "camera-2": {
+          "frames": 60,
+          "fps": 7.5,
+          "mean_detector_ms": 263.61998865000754,
+          "video_sha256": "dc170c94d306bbd18664a807394b0f9730dad85094f26e8c501634465926b3e9"
+        }
+      }
+    }
+  },
+  "protocol_notes": [
+    "All models saw the same 542 decoded frames and used the full frame with the same tracker and event rule implementation.",
+    "Seven events across eight clips. The negative clip covers eight seconds. The highway stop and shadow cases use time-only matching.",
+    "The source checksums in the benchmark docs were verified. MJPG extracts were regenerated for this CPU run.",
+    "Detector timing excludes decoding, setup, and the three warm-up calls per clip. No GPU timing was measured."
+  ]
+}
