@@ -14,6 +14,7 @@ from time import perf_counter
 
 import cv2
 import torch
+
 from benchmarks.assets import sha256
 from benchmarks.road_validation.compare import DATA, Case, cases, replay
 from traffic_trajectory.detection import make_detector
