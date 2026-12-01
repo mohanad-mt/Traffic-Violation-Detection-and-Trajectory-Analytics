@@ -67,5 +67,6 @@ jobs:
       - name: Replay a controlled 5.1 second trailer detection gap
         run: |
           set -o pipefail
-          python -m benchmarks.road_validation.clip35_recovery "$RUNNER_TEMP/35.mp4" "$RUNNER_TEMP/yolo11m.pt" --dropout |
+          python -m benchmarks.road_validation.clip35_recovery "$RUNNER_TEMP/35.mp4" "$RUNNER_TEMP/yolo11m.pt" --dropout-start 106.5 |
             tee "$RUNNER_TEMP/clip35-recovery-dropout.json"
+          python -c 'import json, sys; assert json.load(open(sys.argv[1]))["trailer_tracks_before_dropout"], "expected a confirmed trailer track when the gap starts"' "$RUNNER_TEMP/clip35-recovery-dropout.json"

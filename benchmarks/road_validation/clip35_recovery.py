@@ -25,8 +25,8 @@ from traffic_trajectory.video import open_video
 START_S = 91.0
 STOP_S = 105.5
 END_S = 126.0
-DROPOUT_RANGE = (103.5, 115.0)
-DROPOUT_WINDOW = (105.5, 110.6)
+DROPOUT_RANGE = (103.5, 118.0)
+DROPOUT_DURATION_S = 5.1
 TRAILER = VehicleBox(0, 221, 44, 57, 1)
 VEHICLE_CLASSES = (2, 3, 5, 7)
 FLOOR = 0.10
@@ -152,7 +152,7 @@ def _recover(
     return candidates, checked
 
 
-def _summarize(tracker: BoxTracker, start_s: float, dropout: bool) -> dict:
+def _summarize(tracker: BoxTracker, start_s: float, dropout: tuple[float, float] | None) -> dict:
     tracks = tracker.tracks()
     matching_tracks = Counter(
         track.id
@@ -179,20 +179,29 @@ def _summarize(tracker: BoxTracker, start_s: float, dropout: bool) -> dict:
         "alerts": alerts,
     }
     if dropout:
-        report["trailer_observations_during_dropout"] = sum(
-            DROPOUT_WINDOW[0] <= round(start_s + obs.timestamp_s, 3) < DROPOUT_WINDOW[1]
-            and obs.box is not None
-            and iou(obs.box, TRAILER) >= 0.5
+        dropout_tracks = Counter(
+            track.id
             for track in tracks
             for obs in track.observations
+            if dropout[0] <= round(start_s + obs.timestamp_s, 3) < dropout[1]
+            and obs.box is not None
+            and iou(obs.box, TRAILER) >= 0.5
         )
+        report["trailer_observations_during_dropout"] = sum(dropout_tracks.values())
+        report["trailer_tracks_during_dropout"] = dict(dropout_tracks)
     return report
 
 
-def run(video: Path, weights: Path, device: str, dropout: bool = False) -> dict:
+def run(video: Path, weights: Path, device: str, dropout_start_s: float | None = None) -> dict:
     from ultralytics import YOLO
 
     cv2.setNumThreads(4)
+    dropout = None
+    if dropout_start_s is not None:
+        gap_start = round(dropout_start_s * FPS) / FPS
+        dropout = (gap_start, round(gap_start + DROPOUT_DURATION_S, 3))
+        if not DROPOUT_RANGE[0] < dropout[0] < dropout[1] < DROPOUT_RANGE[1]:
+            raise ValueError("dropout must leave observations before and after the gap")
     start_s, end_s = DROPOUT_RANGE if dropout else (START_S, END_S)
     model = YOLO(str(weights))
     trackers = {
@@ -203,6 +212,7 @@ def run(video: Path, weights: Path, device: str, dropout: bool = False) -> dict:
     previous = None
     full_matches = Counter()
     suppressed = 0
+    trailer_tracks_before_dropout = []
     with open_video(video) as (capture, native_fps):
         stride = round(native_fps / FPS)
         if stride < 1 or not isclose(native_fps, FPS * stride, rel_tol=0.001):
@@ -221,7 +231,15 @@ def run(video: Path, weights: Path, device: str, dropout: bool = False) -> dict:
                 full_matches["frames"] += 1
                 full_matches["matches"] += bool(matches)
                 full_matches["strong_matches"] += any(box.score >= CONFIDENCE for box in matches)
-            inside_dropout = dropout and DROPOUT_WINDOW[0] <= video_time < DROPOUT_WINDOW[1]
+            inside_dropout = dropout is not None and dropout[0] <= video_time < dropout[1]
+            if dropout and video_time == dropout[0]:
+                trailer_tracks_before_dropout = [
+                    track.id
+                    for track in trackers["baseline"].tracks()
+                    if isclose(time_s - track.observations[-1].timestamp_s, 1 / FPS)
+                    and track.observations[-1].box is not None
+                    and iou(track.observations[-1].box, TRAILER) >= 0.5
+                ]
             if inside_dropout:
                 kept = [box for box in full if iou(box, TRAILER) < 0.25]
                 suppressed += len(full) - len(kept)
@@ -263,7 +281,8 @@ def run(video: Path, weights: Path, device: str, dropout: bool = False) -> dict:
         "weights_sha256": sha256(weights),
         "sampled_fps": FPS,
         "range_s": [start_s, end_s],
-        "dropout_window_s": DROPOUT_WINDOW if dropout else None,
+        "dropout_window_s": dropout,
+        "trailer_tracks_before_dropout": trailer_tracks_before_dropout,
         "suppressed_full_frame_boxes": suppressed,
         "trailer_reference": asdict(TRAILER),
         "trailer_evaluation_start_s": STOP_S,
@@ -284,10 +303,10 @@ def main() -> None:
     parser.add_argument("weights", type=Path)
     parser.add_argument("--device", default="cpu")
     parser.add_argument(
-        "--dropout", action="store_true", help="Suppress trailer detections over a known interval"
+        "--dropout-start", type=float, help="Start time of the 5.1 s trailer detection gap"
     )
     args = parser.parse_args()
-    print(json.dumps(run(args.video, args.weights, args.device, args.dropout), indent=2))
+    print(json.dumps(run(args.video, args.weights, args.device, args.dropout_start), indent=2))
 
 
 if __name__ == "__main__":
