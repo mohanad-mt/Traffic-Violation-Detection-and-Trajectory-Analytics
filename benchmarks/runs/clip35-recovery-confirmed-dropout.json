@@ -1,0 +1,107 @@
+{
+  "run": "https://github.com/mohanad-mt/Traffic-Violation-Detection-and-Trajectory-Analytics/actions/runs/46640044898",
+  "benchmark_revision": "5284e2fa2197ffed5066188749b208b031066771",
+  "archive_member": "AIC21-Track4-Anomaly-Detection/aic21-track4-train-data/35.mp4",
+  "ultralytics_version": "8.3.230",
+  "trackers_version": "2.7.0",
+  "video_sha256": "d9054afe2cb3e53d34ae9cb2c2a6c34e6790dac0bac12cc9a15bf4a75513d90f",
+  "weights_sha256": "d5ffc1a674953a08e11a8d21e022781b1b23a19b730afc309290bd9fb5305b95",
+  "sampled_fps": 10,
+  "range_s": [
+    103.5,
+    118
+  ],
+  "dropout_window_s": [
+    106.5,
+    111.6
+  ],
+  "trailer_tracks_before_dropout": [
+    "vehicle-6"
+  ],
+  "suppressed_full_frame_boxes": 51,
+  "trailer_reference": {
+    "x": 0,
+    "y": 221,
+    "width": 44,
+    "height": 57,
+    "score": 1,
+    "category": null
+  },
+  "trailer_evaluation_start_s": 105.5,
+  "detector_floor": 0.1,
+  "activation_score": 0.3,
+  "device": "cpu",
+  "full_frame_trailer": {
+    "frames": 125,
+    "matches": 124,
+    "strong_matches": 101
+  },
+  "modes": {
+    "baseline": {
+      "recovery_ms": 0.33769900012714515,
+      "recovery_calls": 0,
+      "recovery_boxes": 0,
+      "trailer_observations": 74,
+      "trailer_observations_by_track": {
+        "vehicle-6": 10,
+        "vehicle-34": 64
+      },
+      "trailer_alerts": 0,
+      "other_alerts": 0,
+      "alerts": [],
+      "trailer_observations_during_dropout": 0,
+      "trailer_tracks_during_dropout": {}
+    },
+    "previous_box_crop": {
+      "recovery_ms": 41745.525156999945,
+      "recovery_calls": 82,
+      "recovery_boxes": 8,
+      "trailer_observations": 76,
+      "trailer_observations_by_track": {
+        "vehicle-6": 12,
+        "vehicle-34": 64
+      },
+      "trailer_alerts": 0,
+      "other_alerts": 0,
+      "alerts": [],
+      "trailer_observations_during_dropout": 2,
+      "trailer_tracks_during_dropout": {
+        "vehicle-6": 2
+      }
+    },
+    "kalman_crop": {
+      "recovery_ms": 42229.829794999954,
+      "recovery_calls": 83,
+      "recovery_boxes": 9,
+      "trailer_observations": 76,
+      "trailer_observations_by_track": {
+        "vehicle-6": 12,
+        "vehicle-34": 64
+      },
+      "trailer_alerts": 0,
+      "other_alerts": 0,
+      "alerts": [],
+      "trailer_observations_during_dropout": 2,
+      "trailer_tracks_during_dropout": {
+        "vehicle-6": 2
+      }
+    },
+    "optical_flow": {
+      "recovery_ms": 221.39740800020036,
+      "recovery_calls": 64,
+      "recovery_boxes": 54,
+      "trailer_observations": 88,
+      "trailer_observations_by_track": {
+        "vehicle-6": 24,
+        "vehicle-33": 64
+      },
+      "trailer_alerts": 0,
+      "other_alerts": 0,
+      "alerts": [],
+      "trailer_observations_during_dropout": 14,
+      "trailer_tracks_during_dropout": {
+        "vehicle-6": 14
+      }
+    }
+  }
+}

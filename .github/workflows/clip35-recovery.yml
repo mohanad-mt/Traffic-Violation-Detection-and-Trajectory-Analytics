@@ -1,0 +1,65 @@
+name: Clip 35 track recovery replay
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OMP_NUM_THREADS: '4'
+      OPENBLAS_NUM_THREADS: '4'
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.13"
+      - name: Install benchmark dependencies
+        run: |
+          python -m pip install torch==2.10.0 torchvision==0.25.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r requirements-dev.txt -r requirements-trackers.txt ultralytics==8.3.230 remotezip==0.12.6
+      - name: Check recovery code and existing tests
+        run: |
+          python -m ruff format --check benchmarks/road_validation/clip35_recovery.py
+          python -m ruff check benchmarks/road_validation/clip35_recovery.py
+          python -m unittest discover -s tests -v
+      - name: Fetch just the Clip 35 archive member and YOLO11m weights
+        run: |
+          python - <<'PY'
+          import os
+          import shutil
+          from pathlib import Path, PurePosixPath
+
+          from remotezip import RemoteZip
+
+          url = 'https://drive.usercontent.google.com/download?id=1gsR4pIEiWK7htPmIjiZjXetaa1X-T-Am&export=download&confirm=t'
+          with RemoteZip(url, timeout=(20, 120)) as archive:
+              videos = []
+              for entry in archive.infolist():
+                  path = PurePosixPath(entry.filename.replace(chr(92), '/'))
+                  if path.suffix.lower() == '.mp4' and path.stem.isdecimal() and int(path.stem) == 35:
+                      videos.append(entry)
+              training = [entry for entry in videos if 'train' in entry.filename.lower()]
+              selected = training or videos
+              if len(selected) != 1:
+                  print('Video 35 candidates:', [entry.filename for entry in videos], flush=True)
+                  print('Archive directory sample:', archive.namelist()[:30], flush=True)
+                  raise ValueError('expected a single clip 35 training video')
+              member, = selected
+              print(f'Using {member.filename} ({member.file_size:,} bytes)', flush=True)
+              with archive.open(member) as source, (Path(os.environ['RUNNER_TEMP']) / '35.mp4').open('wb') as out:
+                  shutil.copyfileobj(source, out)
+          PY
+          curl -fLSs --retry 4 --max-time 180 https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11m.pt -o "$RUNNER_TEMP/yolo11m.pt"
+      - name: Replay a controlled 5.1 second trailer detection gap
+        run: |
+          set -o pipefail
+          python -m benchmarks.road_validation.clip35_recovery "$RUNNER_TEMP/35.mp4" "$RUNNER_TEMP/yolo11m.pt" --dropout-start 106.5 |
+            tee "$RUNNER_TEMP/clip35-recovery-dropout.json"
+          python -c 'import json, sys; assert json.load(open(sys.argv[1]))["trailer_tracks_before_dropout"], "expected a confirmed trailer track when the gap starts"' "$RUNNER_TEMP/clip35-recovery-dropout.json"

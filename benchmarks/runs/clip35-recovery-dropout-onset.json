@@ -1,0 +1,87 @@
+{
+  "run": "https://github.com/mohanad-mt/Traffic-Violation-Detection-and-Trajectory-Analytics/actions/runs/46638768767",
+  "benchmark_revision": "4a0287b8c8c18e94b1c3ba91224e9c89c37541d6",
+  "video_sha256": "d9054afe2cb3e53d34ae9cb2c2a6c34e6790dac0bac12cc9a15bf4a75513d90f",
+  "weights_sha256": "d5ffc1a674953a08e11a8d21e022781b1b23a19b730afc309290bd9fb5305b95",
+  "sampled_fps": 10,
+  "range_s": [
+    103.5,
+    115
+  ],
+  "dropout_window_s": [
+    105.5,
+    110.6
+  ],
+  "suppressed_full_frame_boxes": 51,
+  "trailer_reference": {
+    "x": 0,
+    "y": 221,
+    "width": 44,
+    "height": 57,
+    "score": 1,
+    "category": null
+  },
+  "trailer_evaluation_start_s": 105.5,
+  "detector_floor": 0.1,
+  "activation_score": 0.3,
+  "device": "cpu",
+  "full_frame_trailer": {
+    "frames": 95,
+    "matches": 94,
+    "strong_matches": 81
+  },
+  "modes": {
+    "baseline": {
+      "recovery_ms": 0.2893670001355986,
+      "recovery_calls": 0,
+      "recovery_boxes": 0,
+      "trailer_observations": 43,
+      "trailer_observations_by_track": {
+        "vehicle-41": 43
+      },
+      "trailer_alerts": 0,
+      "other_alerts": 0,
+      "alerts": [],
+      "trailer_observations_during_dropout": 0
+    },
+    "previous_box_crop": {
+      "recovery_ms": 26272.382422000017,
+      "recovery_calls": 51,
+      "recovery_boxes": 5,
+      "trailer_observations": 43,
+      "trailer_observations_by_track": {
+        "vehicle-41": 43
+      },
+      "trailer_alerts": 0,
+      "other_alerts": 0,
+      "alerts": [],
+      "trailer_observations_during_dropout": 0
+    },
+    "kalman_crop": {
+      "recovery_ms": 25242.982605000045,
+      "recovery_calls": 49,
+      "recovery_boxes": 3,
+      "trailer_observations": 43,
+      "trailer_observations_by_track": {
+        "vehicle-41": 43
+      },
+      "trailer_alerts": 0,
+      "other_alerts": 0,
+      "alerts": [],
+      "trailer_observations_during_dropout": 0
+    },
+    "optical_flow": {
+      "recovery_ms": 176.2608540001338,
+      "recovery_calls": 37,
+      "recovery_boxes": 28,
+      "trailer_observations": 43,
+      "trailer_observations_by_track": {
+        "vehicle-41": 43
+      },
+      "trailer_alerts": 0,
+      "other_alerts": 0,
+      "alerts": [],
+      "trailer_observations_during_dropout": 0
+    }
+  }
+}
