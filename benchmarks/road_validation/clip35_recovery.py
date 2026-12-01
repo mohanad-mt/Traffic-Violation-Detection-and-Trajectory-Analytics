@@ -4,6 +4,7 @@ import argparse
 import json
 import sys
 from collections import Counter
+from contextlib import redirect_stdout
 from copy import deepcopy
 from dataclasses import asdict, replace
 from math import isclose
@@ -306,7 +307,9 @@ def main() -> None:
         "--dropout-start", type=float, help="Start time of the 5.1 s trailer detection gap"
     )
     args = parser.parse_args()
-    print(json.dumps(run(args.video, args.weights, args.device, args.dropout_start), indent=2))
+    with redirect_stdout(sys.stderr):
+        report = run(args.video, args.weights, args.device, args.dropout_start)
+    print(json.dumps(report, indent=2))
 
 
 if __name__ == "__main__":
