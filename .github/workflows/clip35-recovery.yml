@@ -1,14 +1,7 @@
 name: Clip 35 track recovery replay
 
 on:
-  pull_request:
-    paths:
-      - .github/workflows/clip35-recovery.yml
-      - benchmarks/road_validation/clip35_recovery.py
-
-concurrency:
-  group: clip35-recovery-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -33,7 +26,7 @@ jobs:
           python -m pip install -r requirements-dev.txt -r requirements-trackers.txt ultralytics==8.3.230 remotezip==0.12.6
       - name: Check recovery code and existing tests
         run: |
-          python -m ruff format --diff benchmarks/road_validation/clip35_recovery.py || true
+          python -m ruff format --check benchmarks/road_validation/clip35_recovery.py
           python -m ruff check benchmarks/road_validation/clip35_recovery.py
           python -m unittest discover -s tests -v
       - name: Fetch just the Clip 35 archive member and YOLO11m weights
