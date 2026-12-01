@@ -1,12 +1,14 @@
 name: Clip 35 track recovery replay
 
 on:
-  push:
-    branches: [experiment/clip35-track-recovery]
   pull_request:
     paths:
       - .github/workflows/clip35-recovery.yml
       - benchmarks/road_validation/clip35_recovery.py
+
+concurrency:
+  group: clip35-recovery-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -31,6 +33,7 @@ jobs:
           python -m pip install -r requirements-dev.txt -r requirements-trackers.txt ultralytics==8.3.230 remotezip==0.12.6
       - name: Check recovery code and existing tests
         run: |
+          python -m ruff format --diff benchmarks/road_validation/clip35_recovery.py || true
           python -m ruff check benchmarks/road_validation/clip35_recovery.py
           python -m unittest discover -s tests -v
       - name: Fetch just the Clip 35 archive member and YOLO11m weights
@@ -44,10 +47,19 @@ jobs:
 
           url = 'https://drive.usercontent.google.com/download?id=1gsR4pIEiWK7htPmIjiZjXetaa1X-T-Am&export=download&confirm=t'
           with RemoteZip(url, timeout=(20, 120)) as archive:
-              member, = [
-                  entry for entry in archive.infolist()
-                  if PurePosixPath(entry.filename).parts[-2:] == ('train-data', '35.mp4')
-              ]
+              videos = []
+              for entry in archive.infolist():
+                  path = PurePosixPath(entry.filename.replace(chr(92), '/'))
+                  if path.suffix.lower() == '.mp4' and path.stem.isdecimal() and int(path.stem) == 35:
+                      videos.append(entry)
+              training = [entry for entry in videos if 'train' in entry.filename.lower()]
+              selected = training or videos
+              if len(selected) != 1:
+                  print('Video 35 candidates:', [entry.filename for entry in videos], flush=True)
+                  print('Archive directory sample:', archive.namelist()[:30], flush=True)
+                  raise ValueError('expected a single clip 35 training video')
+              member, = selected
+              print(f'Using {member.filename} ({member.file_size:,} bytes)', flush=True)
               with archive.open(member) as source, (Path(os.environ['RUNNER_TEMP']) / '35.mp4').open('wb') as out:
                   shutil.copyfileobj(source, out)
           PY
