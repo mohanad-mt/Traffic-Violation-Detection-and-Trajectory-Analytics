@@ -1,0 +1,59 @@
+name: Clip 35 track recovery replay
+
+on:
+  push:
+    branches: [experiment/clip35-track-recovery]
+  pull_request:
+    paths:
+      - .github/workflows/clip35-recovery.yml
+      - benchmarks/road_validation/clip35_recovery.py
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OMP_NUM_THREADS: '4'
+      OPENBLAS_NUM_THREADS: '4'
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.13"
+      - name: Install benchmark dependencies
+        run: |
+          python -m pip install torch==2.10.0 torchvision==0.25.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r requirements-dev.txt -r requirements-trackers.txt ultralytics==8.3.230 remotezip==0.12.6
+      - name: Check recovery code and existing tests
+        run: |
+          python -m ruff check benchmarks/road_validation/clip35_recovery.py
+          python -m unittest discover -s tests -v
+      - name: Fetch just the Clip 35 archive member and YOLO11m weights
+        run: |
+          python - <<'PY'
+          import os
+          import shutil
+          from pathlib import Path, PurePosixPath
+
+          from remotezip import RemoteZip
+
+          url = 'https://drive.usercontent.google.com/download?id=1gsR4pIEiWK7htPmIjiZjXetaa1X-T-Am&export=download&confirm=t'
+          with RemoteZip(url, timeout=(20, 120)) as archive:
+              member, = [
+                  entry for entry in archive.infolist()
+                  if PurePosixPath(entry.filename).parts[-2:] == ('train-data', '35.mp4')
+              ]
+              with archive.open(member) as source, (Path(os.environ['RUNNER_TEMP']) / '35.mp4').open('wb') as out:
+                  shutil.copyfileobj(source, out)
+          PY
+          curl -fLSs --retry 4 --max-time 180 https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11m.pt -o "$RUNNER_TEMP/yolo11m.pt"
+      - name: Compare the four recovery modes
+        run: |
+          set -o pipefail
+          python -m benchmarks.road_validation.clip35_recovery "$RUNNER_TEMP/35.mp4" "$RUNNER_TEMP/yolo11m.pt" |
+            tee "$RUNNER_TEMP/clip35-recovery.json"
