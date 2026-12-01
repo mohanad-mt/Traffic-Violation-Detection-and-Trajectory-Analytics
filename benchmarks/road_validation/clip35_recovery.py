@@ -25,6 +25,8 @@ from traffic_trajectory.video import open_video
 START_S = 91.0
 STOP_S = 105.5
 END_S = 126.0
+DROPOUT_RANGE = (103.5, 115.0)
+DROPOUT_WINDOW = (105.5, 110.6)
 TRAILER = VehicleBox(0, 221, 44, 57, 1)
 VEHICLE_CLASSES = (2, 3, 5, 7)
 FLOOR = 0.10
@@ -150,38 +152,48 @@ def _recover(
     return candidates, checked
 
 
-def _summarize(tracker: BoxTracker) -> dict:
+def _summarize(tracker: BoxTracker, start_s: float, dropout: bool) -> dict:
     tracks = tracker.tracks()
     matching_tracks = Counter(
         track.id
         for track in tracks
         for obs in track.observations
-        if obs.timestamp_s + START_S >= STOP_S and obs.box and iou(obs.box, TRAILER) >= 0.5
+        if obs.timestamp_s + start_s >= STOP_S and obs.box and iou(obs.box, TRAILER) >= 0.5
     )
     alerts = [
         {
             **asdict(alert),
-            "confirmed_s": round(START_S + (alert.frame - 1) / FPS, 3),
+            "confirmed_s": round(start_s + (alert.frame - 1) / FPS, 3),
             "matches_trailer": (
-                START_S + (alert.frame - 1) / FPS >= STOP_S
+                start_s + (alert.frame - 1) / FPS >= STOP_S
                 and iou(VehicleBox(*alert.box, 1), TRAILER) >= 0.5
             ),
         }
         for alert in _project_alerts(replace(SCENE, tracks=tracks))
     ]
-    return {
+    report = {
         "trailer_observations": sum(matching_tracks.values()),
         "trailer_observations_by_track": dict(matching_tracks),
         "trailer_alerts": sum(alert["matches_trailer"] for alert in alerts),
         "other_alerts": sum(not alert["matches_trailer"] for alert in alerts),
         "alerts": alerts,
     }
+    if dropout:
+        report["trailer_observations_during_dropout"] = sum(
+            DROPOUT_WINDOW[0] <= round(start_s + obs.timestamp_s, 3) < DROPOUT_WINDOW[1]
+            and obs.box is not None
+            and iou(obs.box, TRAILER) >= 0.5
+            for track in tracks
+            for obs in track.observations
+        )
+    return report
 
 
-def run(video: Path, weights: Path, device: str) -> dict:
+def run(video: Path, weights: Path, device: str, dropout: bool = False) -> dict:
     from ultralytics import YOLO
 
     cv2.setNumThreads(4)
+    start_s, end_s = DROPOUT_RANGE if dropout else (START_S, END_S)
     model = YOLO(str(weights))
     trackers = {
         mode: BoxTracker("bytetrack", FPS, SCENE.thresholds.max_gap_s, CONFIDENCE)
@@ -190,23 +202,31 @@ def run(video: Path, weights: Path, device: str) -> dict:
     counts = {mode: Counter() for mode in MODES}
     previous = None
     full_matches = Counter()
+    suppressed = 0
     with open_video(video) as (capture, native_fps):
         stride = round(native_fps / FPS)
         if stride < 1 or not isclose(native_fps, FPS * stride, rel_tol=0.001):
             raise ValueError(f"expected a constant-rate multiple of {FPS} FPS, got {native_fps:g}")
-        if not capture.set(cv2.CAP_PROP_POS_FRAMES, round(START_S * FPS) * stride):
+        if not capture.set(cv2.CAP_PROP_POS_FRAMES, round(start_s * FPS) * stride):
             raise ValueError("could not seek to the start of the replay")
-        for index in range(round((END_S - START_S) * FPS)):
+        for index in range(round((end_s - start_s) * FPS)):
             ok, frame = capture.read()
             if not ok:
                 raise ValueError(f"video ended at sample {index}")
             time_s = index / FPS
             full = _detect(model, frame, device)
-            if START_S + time_s >= STOP_S:
+            video_time = round(start_s + time_s, 3)
+            if video_time >= STOP_S:
                 matches = [box for box in full if iou(box, TRAILER) >= 0.5]
                 full_matches["frames"] += 1
                 full_matches["matches"] += bool(matches)
                 full_matches["strong_matches"] += any(box.score >= CONFIDENCE for box in matches)
+            inside_dropout = dropout and DROPOUT_WINDOW[0] <= video_time < DROPOUT_WINDOW[1]
+            if inside_dropout:
+                kept = [box for box in full if iou(box, TRAILER) < 0.25]
+                suppressed += len(full) - len(kept)
+                full = kept
+            try_recovery = not dropout or inside_dropout
             gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
 
             def flow(_predicted, last):
@@ -218,9 +238,9 @@ def run(video: Path, weights: Path, device: str) -> dict:
             for mode, tracker in trackers.items():
                 start = perf_counter()
                 candidates, calls = [], 0
-                if mode == "optical_flow":
+                if try_recovery and mode == "optical_flow":
                     candidates, calls = _recover(tracker, time_s, frame, full, flow)
-                elif mode != "baseline":
+                elif try_recovery and mode != "baseline":
 
                     def crop(predicted, last, mode=mode):
                         seed = predicted if mode == "kalman_crop" else last.box
@@ -242,7 +262,9 @@ def run(video: Path, weights: Path, device: str) -> dict:
         "video_sha256": sha256(video),
         "weights_sha256": sha256(weights),
         "sampled_fps": FPS,
-        "range_s": [START_S, END_S],
+        "range_s": [start_s, end_s],
+        "dropout_window_s": DROPOUT_WINDOW if dropout else None,
+        "suppressed_full_frame_boxes": suppressed,
         "trailer_reference": asdict(TRAILER),
         "trailer_evaluation_start_s": STOP_S,
         "detector_floor": FLOOR,
@@ -250,7 +272,8 @@ def run(video: Path, weights: Path, device: str) -> dict:
         "device": device,
         "full_frame_trailer": dict(full_matches),
         "modes": {
-            mode: {**counts[mode], **_summarize(tracker)} for mode, tracker in trackers.items()
+            mode: {**counts[mode], **_summarize(tracker, start_s, dropout)}
+            for mode, tracker in trackers.items()
         },
     }
 
@@ -260,8 +283,11 @@ def main() -> None:
     parser.add_argument("video", type=Path)
     parser.add_argument("weights", type=Path)
     parser.add_argument("--device", default="cpu")
+    parser.add_argument(
+        "--dropout", action="store_true", help="Suppress trailer detections over a known interval"
+    )
     args = parser.parse_args()
-    print(json.dumps(run(args.video, args.weights, args.device), indent=2))
+    print(json.dumps(run(args.video, args.weights, args.device, args.dropout), indent=2))
 
 
 if __name__ == "__main__":
